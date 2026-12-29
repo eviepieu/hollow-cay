@@ -121,8 +121,21 @@ button:hover{background:#345473}button:active{transform:scale(.97)}
 #menu svg{width:24px;height:24px;fill:none;stroke:#fdf8ea;stroke-width:2.2;stroke-linecap:round}#menu b{display:none}
 #menu[aria-expanded=true]{background:#14253a}
 #menu.done{width:auto;padding:0 20px;border-radius:23px;background:#fdf3d8;color:#21384a}#menu.done svg{display:none}#menu.done b{display:block}
-#opts{margin-top:8px;width:206px;padding:6px;background:#14253af2;border:1px solid #e9cf9466;border-radius:18px;box-shadow:0 8px 24px #0007;position:relative;z-index:3}
+#opts{margin:8px 0 0 auto;width:236px;text-align:left;max-height:calc(100dvh - 80px);overflow-y:auto;padding:6px;background:#14253af2;border:1px solid #e9cf9466;border-radius:18px;box-shadow:0 8px 24px #0007;position:relative;z-index:3}
 #opts button{display:block;width:100%;min-height:48px;padding:0 12px 0 48px;text-align:left;font-size:16px;background:no-repeat 13px 50%/22px;border-radius:12px}
+#past{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11l3 3v13H5zM8 10h8M8 14h8'/%3E%3C/svg%3E")!important}
+#opts #check{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.500 3.500 5.500'/%3E%3C/svg%3E")!important}
+#opts p{margin:6px 0 0;padding:9px 13px 3px;border-top:1px solid #e9cf9466;font-size:14px;color:#c3d0d8}#opts p+button{border-top:0!important}
+@media(max-height:520px){#opts{margin-top:4px}#opts button{min-height:40px}#opts p{margin:2px 0 0;padding:4px 13px 0}.top #opts{max-height:calc(100dvh - 66px)}}
+#opts em{font-style:normal;float:right;color:#ffb27a;font-size:14px;line-height:24px}
+.top #menu{display:inline-grid;vertical-align:top}.top{text-align:right}#all{height:46px;padding:0 18px;margin-right:8px;border-radius:23px;background:#14253acc;border:1px solid #ffffff40}#all[hidden]{display:none}
+#sift{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding:2px;clear:both;scrollbar-width:none}#sift button{flex:none;padding:0 14px;border-radius:22px;background:#e6dcc0;color:#1d2a2a}#sift button[aria-pressed=true]{background:#174142;color:#fff}
+#feedall{width:100%;margin-bottom:10px;background:#ff9a2e;color:#1b0a02;font-weight:600}#feedall:disabled{background:#e6dcc0;color:#56625e}#feedall[hidden]{display:none}
+#folk{display:grid;gap:6px}#folk .row{display:grid;grid-template-columns:48px minmax(0,1fr) 62px;gap:10px;align-items:center;padding:6px 12px 6px 8px;min-height:60px;text-align:left;background:#fffdf5;color:#1d2a2a}
+#folk img{width:48px;height:48px;border-radius:50%;background:#174142}#folk b{display:block;font-size:17px;line-height:1.2}#folk small{display:block;font-size:14px;line-height:1.25;color:#56625e}#folk .bad{color:#a5341f;font-weight:600}
+.mini{display:grid;gap:5px}.mini i{display:block;height:6px;border-radius:3px;background:#e3dcc6;overflow:hidden}.mini u{display:block;height:6px;background:#3f9a4c}.mini u.low{background:#c3201b}
+#pastlist h3{margin:14px 0 2px;font-size:18px}#pastlist p{margin:0;padding:7px 0;border-top:1px solid #d5cbb0}
+#stores div{cursor:pointer}#stores div::before{content:"";position:absolute;inset:-9px -4px}
 #opts button:hover{background-color:#ffffff14}#opts button+button{border-top:1px solid #ffffff14}#opts button.sure{background-color:#a5341f}
 #build{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 6l4 4M4 20l9-9M12 4l8 8-3 3-8-8z'/%3E%3C/svg%3E")!important}
 #check{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20z'/%3E%3C/svg%3E")!important}
@@ -167,8 +180,8 @@ dialog .acts{position:sticky;bottom:0;z-index:2;margin:10px -4px 0;padding:10px 
  <canvas id="view" aria-label="The island. Swipe to look around, tap to use the selected tool, or press and hold to keep using it."></canvas>
  <h1>Hollow Cay</h1>
  <p id="tally"></p>
- <div class="top"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><b>Done</b></button>
-  <div id="opts" hidden><button id="build">Build</button><button id="check">Check in</button><button id="raftb">Raft</button><button id="pace">Events</button><button id="sound" aria-pressed="true">Sound on</button><button id="fresh">New island</button></div></div>
+ <div class="top"><button id="all" hidden>Everyone</button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><b>Done</b></button>
+  <div id="opts" hidden><button id="check">People</button><button id="build">Build</button><button id="raftb">Raft</button><button id="past">What happened</button><p>Settings</p><button id="pace">Events</button><button id="sound" aria-pressed="true">Sound on</button><button id="fresh">New island</button></div></div>
  <button id="news" hidden></button>
  <button id="peek" hidden></button>
  <p id="log" role="status"></p>
@@ -208,6 +221,18 @@ dialog .acts{position:sticky;bottom:0;z-index:2;margin:10px -4px 0;padding:10px 
  <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <h2 id="won-title"></h2><ul id="won-list"></ul>
  <div class="acts"><button id="won-stay"></button><button id="won-new">Start a new island</button></div>
+</dialog>
+<dialog id="crewd" aria-labelledby="crew-t">
+ <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="crew-t">People</h2>
+ <div id="sift"></div><button id="feedall" hidden></button><div id="folk"></div>
+ <div class="acts"><button id="crew-done">Back to the island</button></div>
+</dialog>
+<dialog id="pastd" aria-labelledby="past-t">
+ <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="past-t">What happened</h2>
+ <div id="pastlist"></div>
+ <div class="acts"><button id="past-done">Back to the island</button></div>
 </dialog>
 <dialog id="trip" aria-labelledby="where">
  <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -341,7 +366,7 @@ function wilds(){for(let x=540+G;x<1000+G;x+=(x<706+G?rnd(3,6):rnd(4,8))|0)if(!s
 function island(){
  seed=rnd(0,50);cell.fill(0);people=[];out=[];reports=[];bonds={};crabs=[];sticks=[];bits=[];growers=[];puffs=[];fog=plane=null;dark=null;omen=null;eyes=[];nightNo=0;nextEvent=3000;storm=0;raftIn=0;juice=24;calmFor=5400;mindGap=4200;soloGap=9000;stranger=0;mystery=null;caseGap=0;
  time=.13;left=120;mind=0;hatch=true;magnet=0;$('flash').style.opacity=0;shake=0;saves=0;entered=0;
- known=0;recallLife({});stirGap=1500;feud=null;feudGap=5000;mistX=ZONES[0].from;trail=null;landscape();
+ diary=[];known=0;recallLife({});stirGap=1500;feud=null;feudGap=5000;mistX=ZONES[0].from;trail=null;landscape();
  rooms=[];nextId=1;stores={food:40,water:45,power:45,scrap:60};
  const first=[addRoom('button',2,0),addRoom('generator',3,0),addRoom('garden',1,0)];
  for(let x=199;x<205;x++)put(x,ground(HX)-1,LID);
@@ -745,7 +770,7 @@ $('explore').onclick=()=>{const p=pet;if(!p)return;if(p.kid){say(p,'I\'m going t
  if(p.flee||p===held)return;if(mystery&&!mystery.done&&mystery.list.includes(p)){log(`${p.name} is a suspect. Nobody leaves until this is settled.`);return}if(out.length+people.filter(q=>q.exp).length>=3){log('Three people are out already. Wait for one to get back.');return}
  $('where').textContent=`Where should ${p.name} go?`;$('trait-note').textContent=NOTE[p.trait]+(onButton(p)?' They are on button duty, so the clock will be up to you.':'');
  $('outnow').textContent=out.map(o=>`${o.p.name} is back ${minutes(o)}.`).join(' ')+' '+kitList();
- $('places').innerHTML=Object.entries(PLACES).filter(([k])=>k!='solo').map(([k,e])=>e.z>known?`<button id="go-${k}" disabled>Hidden in the mist<small>Explore the closer places first.</small></button>`:`<button id="go-${k}" data-go="${k}">${e.n}${e.z==known?' (new)':''}<small>${e.d}</small></button>`).join('');$('trip').showModal()};
+ $('places').innerHTML=Object.entries(PLACES).filter(([k,e])=>k!='solo'&&e.z<=known).map(([k,e])=>`<button id="go-${k}" data-go="${k}">${e.n}${e.z==known?' (new)':''}<small>${e.d}</small></button>`).join('')+(known<3?`<p class="small">${3-known} more place${known==2?' is':'s are'} still hidden in the mist. Explore the newest one to find the next.</p>`:'');$('trip').showModal()};
 $('places').onclick=e=>{const k=e.target.closest('button')?.dataset.go,p=pet;if(!k||!p)return;p.exp={at:k,t:0};p.job=null;p.guard=false;p.act=p.goal=null;say(p,p.trait=='brave'?'Finally!':p.trait=='lazy'?'Do I have to?':'Wish me luck',140);log(`${p.name} is heading out. They'll be gone ${PLACES[k].min==1?'about a minute':`about ${PLACES[k].min} minutes`}, even if you close the game.`);$('trip').close();petPanel()};
 $('stay').onclick=()=>$('trip').close();
 
@@ -890,23 +915,51 @@ function doing(p){
  if(p.food<20)return'Wandering, very hungry';if(p.rest<20)return'Wandering, half asleep';if(p.fun<20)return'Wandering, bored stiff';
  return p.idle>0?(p.trait=='lazy'?'Avoiding work':'Taking a breather'):(p.trait=='brave'?'Patrolling the beach':p.trait=='hungry'?'Sniffing out snacks':p.trait=='wild'?'Following some tracks':'Going for a walk')}
 let pet=null,follow=true;
-const opts=on=>{$('opts').hidden=!on;$('menu').setAttribute('aria-expanded',on)};
-function corner(){const on=!!pet||digging;$('menu').classList.toggle('done',on);$('menu').setAttribute('aria-label',on?'Done, back to the tools':'Menu');opts(false)}
-$('menu').onclick=()=>{if(pet)care(null);else if(digging)mode(false);else opts($('opts').hidden)};
+const opts=on=>{$('opts').hidden=!on;$('menu').setAttribute('aria-expanded',on);if(on){const n=people.filter(p=>needs(p).length).length;$('check').innerHTML=`People${n?`<em>${n} need${n==1?'s':''} help</em>`:''}`;const g=raft.on.length;$('raftb').innerHTML=`Raft<em>${sea?'At sea':`${g} of 4`}</em>`}watchBack()};
+function corner(){$('all').hidden=!pet;const on=!!pet||digging;$('menu').classList.toggle('done',on);$('menu').setAttribute('aria-label',on?'Done, back to the tools':'Menu');opts(false)}
+$('menu').onclick=()=>{if(pet)care(null);else if(digging)mode(false);else opts(!magnet&&$('opts').hidden)};
 addEventListener('pointerdown',e=>{if(!$('opts').hidden&&!e.target.closest?.('.top'))opts(false)},true);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('opts').hidden){opts(false);$('menu').focus()}});
-function care(p){if(p&&digging)mode(false);trail=null;home=false;pet=p||null;follow=true;$('pet').hidden=!pet;$('box').hidden=!!pet;if(pet)log(pet.kid?`${pet.name} is ${days(pet)} day${days(pet)==1?'':'s'} old and has questions.`:`${pet.name} ${pet.trait=='addict'&&clean(pet)?'is in recovery, and doing well.':TRAITS[pet.trait].about}`);corner();petPanel()}
+function care(p){if(p&&digging)mode(false);trail=null;home=false;pet=p||null;follow=true;$('pet').hidden=!pet;$('box').hidden=!!pet;if(pet)log(pet.kid?`${pet.name} is ${days(pet)} day${days(pet)==1?'':'s'} old and has questions.`:`${pet.name} ${pet.trait=='addict'&&clean(pet)?'is in recovery, and doing well.':TRAITS[pet.trait].about}`,1);corner();petPanel()}
 function petPanel(){
  if(!pet)return;if(!people.includes(pet)){const o=out.find(o=>o.p===pet),q=pet;if(o){care(null);trail=o;follow=true;log(`${q.name} is walking off to ${PLACES[o.at].n.toLowerCase().replace(/^over/,'go over')}. Back ${minutes(o)}.`)}else care(people[0]);if(!pet)return}
  $('petname').textContent=pet.name;$('doing').textContent=doing(pet);const ad=pet.trait=='addict';$('trait').textContent=pet.kid?`Kid, day ${days(pet)}`+(pet.trait2?`, ${mix2t(pet)}`:''):(ad&&clean(pet)?'In recovery':mix2t(pet))+`, day ${days(pet)}`;const ho=pet.trait=='hoarder'&&market;$('crave-row').hidden=!ad&&!ho;$('extra').textContent=ho?'Stock':'Craving';$('m-crave').className=ho?'':'low';$('m-crave').style.width=(ho?market.stock/12*100:pet.crave)+'%';$('explore').textContent=pet.exp?'Stay':'Explore';$('nap').textContent=pet.act?.k=='nap'?'Wake':'Nap';
  for(const k of ['food','rest','fun']){const u=$('m-'+k);u.style.width=pet[k]+'%';u.className=pet[k]<25?'low':''}}
 const turn=d=>{if(pet&&people.length)care(people[(people.indexOf(pet)+d+people.length)%people.length])};
 const busy=p=>{if(crabs.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<45)&&!inRoom(p.x,p.y)||p.scared||p.flee||p.wet||p.trip||p===held){say(p,'Bit busy right now!',90);return true}return false};
-$('check').onclick=()=>{if(pet)care(null);else if(people.length){care(people.reduce((a,b)=>Math.min(b.food,b.rest,b.fun)<Math.min(a.food,a.rest,a.fun)?b:a));void 0}else log('Nobody here to check on. Drop a survivor first.')};
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 $('feed').onclick=()=>{const p=pet;if(!p||busy(p))return;if(p.food>92&&p.trait!='hungry'){say(p,'I\'m stuffed',90);return}if(stores.food<3){say(p,'The shelf is empty',110);log('No food in store. Grow some, or pour a few mangoes.');return}stores.food-=3;p.food=Math.min(100,p.food+30);p.hp=Math.min(100,p.hp+35);steady(p,12);p.act={k:'eat',n:170};say(p,pick(['Mango!','You\'re the best','Nom']),90);beep(600,.08);petPanel()};
 $('nap').onclick=()=>{const p=pet;if(!p||busy(p))return;if(p.act?.k=='nap'){p.act=null;p.idle=0;say(p,'Five more minutes...',90)}else if(p.rest>92)say(p,'Not even tired',90);else{p.act={k:'nap',n:2400};beep(300,.15)}petPanel()};
 $('play').onclick=()=>{const p=pet;if(!p||busy(p))return;if(PLAY[p.act?.k]){say(p,'I am playing!',90);return}if(p.rest<12){say(p,'Too tired to play',90);return}if(p.trait=='lazy'&&R()<.4){say(p,pick(['Ugh, later','You play. I\'ll watch.']),90);return}p.fun=Math.min(100,p.fun+22);steady(p,20);p.rest=Math.max(0,p.rest-3);p.act={k:pick(Object.keys(PLAY)),n:300};say(p,pick(['Woo!','Again! Again!','Watch this']),90);beep(760,.08);petPanel()};
+
+/* ---------- finding things: the people list, what happened, and the way back ---------- */
+let who='all',diary=[];
+const low=p=>Math.min(p.food,p.rest,p.fun),needs=p=>[p.hp<50&&'Hurt',p.food<25&&'Hungry',p.rest<25&&'Tired',p.fun<25&&'Fed up'].filter(Boolean);
+const GROUPS={all:['All',()=>true],help:['Need help',p=>needs(p).length>0],work:['Working',p=>p.job!=null||p.guard],free:['Free',p=>!p.kid&&p.job==null&&!p.guard&&!p.exp&&!out.some(o=>o.p===p)],kids:['Kids',p=>p.kid]};
+const hungry=()=>people.filter(p=>p.food<40&&!p.flee&&!p.scared&&!p.wet&&!p.trip&&p!==held&&p.act?.k!='eat').sort((a,b)=>a.food-b.food);
+function roster(){
+ const all=[...people,...out.map(o=>o.p)],box=$('folk'),h=hungry(),n=Math.min(h.length,Math.floor(stores.food/3));if(who!='all'&&!all.some(GROUPS[who][1]))who='all';
+ $('feedall').hidden=!h.length;$('feedall').disabled=!n;$('feedall').textContent=n?`Feed ${n==1?h[0].name:`${n} hungry people`} (${n*3} food)`:'No food left to share';
+ $('sift').replaceChildren(...Object.entries(GROUPS).filter(([k,g])=>k=='all'||all.some(g[1])).map(([k,g])=>{const b=mk('button','',`${g[0]} ${all.filter(g[1]).length}`,'sift-'+k);b.setAttribute('aria-pressed',who==k);b.onclick=()=>{who=k;roster();$('sift-'+k)?.focus({preventScroll:true})};return b}));
+ box.replaceChildren(...all.filter(GROUPS[who][1]).sort((a,b)=>low(a)-low(b)).map(p=>{const o=out.find(o=>o.p===p),b=mk('button','row'),t=mk('span','what'),w=needs(p);
+  t.append(mk('b','',p.name),mk('small','',o?`At ${o.at=='solo'?'who knows where':PLACES[o.at].n.toLowerCase().replace(/^over/,'the far side of')}. Back ${minutes(o)}.`:doing(p)));if(w.length&&!o)t.append(mk('small','bad',w.join(', ')));
+  const m=mk('span','mini');m.setAttribute('aria-hidden','true');for(const k of ['food','rest','fun']){const i=mk('i'),u=mk('u',p[k]<25?'low':'');u.style.width=clamp(p[k],0,100)+'%';i.append(u);m.append(i)}
+  b.append(mug(p),t,m);b.onclick=()=>{$('crewd').close();if(people.includes(p))care(p);else if(o&&out.includes(o)){care(null);trail=o;follow=true;home=false}};return b}))}
+function openPeople(){opts(false);if(!everyone().length){log('Nobody is here. Drop in a survivor first.');return}roster();$('crewd').scrollTop=0;if(!$('crewd').open)$('crewd').showModal()}
+$('check').onclick=$('all').onclick=openPeople;$('crew-done').onclick=()=>$('crewd').close();
+$('feedall').onclick=()=>{let n=0;for(const p of hungry()){if(stores.food<3)break;stores.food-=3;p.food=Math.min(100,p.food+30);p.hp=Math.min(100,p.hp+35);steady(p,12);if(p.act?.k!='work'&&p.act?.k!='fix')p.act={k:'eat',n:170};n++}if(n){beep(600,.08);log(`${n} ${n==1?'person':'people'} got a mango.`);store()}roster()};
+/* messages worth keeping, newest first */
+function jot(s){if(!s||/ traded |^Swipe|^Tap |^There! |^The island remembers/.test(s)||diary[0]?.t==s)return;diary.unshift({t:String(s),w:nightNo?`Night ${nightNo}`:'First day'});diary.length=Math.min(diary.length,40)}
+$('past').onclick=()=>{opts(false);const l=$('pastlist');l.replaceChildren();let w='';for(const d of diary){if(d.w!=w){w=d.w;l.append(mk('h3','',w))}l.append(mk('p','',d.t))}if(!diary.length)l.append(mk('p','','Nothing yet. Give it a minute.'));$('pastd').scrollTop=0;$('pastd').showModal()};$('past-done').onclick=()=>$('pastd').close();
+/* tap a number to learn where it comes from */
+const TELL={food:['garden','Food keeps people fed. Mangoes and trips bring some in too.'],water:['cistern','Everyone drinks it.'],power:['generator','Every room needs it. Without it, work slows down.'],scrap:['workshop','You spend it on digging, upgrades and the raft. Trips bring it home.']};
+$('stores').addEventListener('click',e=>{const d=e.target.closest('#stores>div');if(!d)return;const k=['food','water','power','scrap'][[...$('stores').children].indexOf(d)];if(!k)return;const r=rooms.filter(m=>m.kind==TELL[k][0]),n=r.reduce((a,m)=>a+crew(m).length,0),N=KINDS[TELL[k][0]].n.toLowerCase();
+ log(`${TELL[k][1]} ${!r.length?`Build a ${N} to make more.`:n?`${n} ${n==1?'person makes':'people make'} it in the ${N}.`:`Your ${N} is empty. Put someone in it!`}`)});
+/* the phone's back gesture closes whatever is open instead of leaving the game */
+let back=null;
+function watchBack(){if(!window.CloseWatcher)return;const on=!!pet||digging||!$('opts').hidden;
+ if(on&&!back){try{const w=back=new CloseWatcher();w.onclose=()=>{if(back!==w)return;back=null;if(!$('opts').hidden)opts(false);else if(pet)care(null);else if(digging){if(chosen||watch){chosen=null;watch=false;basePanel(1)}else mode(false)}watchBack()}}catch{back=null}}
+ else if(!on&&back){const w=back;back=null;w.destroy()}}
 
 /* ---------- too long on the island: dirt, worn clothes, visions and very bad ideas ---------- */
 const DAY=14400, days=p=>1+Math.floor((p.age||0)/DAY);
@@ -2089,7 +2142,7 @@ function paint(){
  if(known<ZONES.length&&!digging){const x=(mistX+31)*S-cam,y=70*S-camY;if(x<vw-20&&x>0){g.fillStyle=dayl>.45?'#2b4456':'#eaf1f5';g.fillText('Nobody has been',x,y-10);g.fillText('past here yet',x,y+10)}}
  for(const p of people)if(p.st>0&&p.say){const w=g.measureText(p.say).width+20,px=p.x*S-cam,x=clamp(px,w/2+4,vw-w/2-4),y0=p.y*S-camY-11.4*S-12,y=x-w/2<175&&y0>-20&&y0<88?88:y0;if(px<-10||px>vw+10)continue;g.globalAlpha=clamp(p.st/14,0,1);pill('#fffdf5',x-w/2,y-13,w,26,13);g.beginPath();g.moveTo(px-5,y+12);g.lineTo(px+5,y+12);g.lineTo(px,y+18);g.fill();g.fillStyle='#21384a';g.fillText(p.say,x,y+1);g.globalAlpha=1}
 }
-function log(s){$('log').textContent=s}
+function log(s,q){$('log').textContent=s;if(!q)jot(s)}
 
 /* ---------- tools ---------- */
 const TOOLS=[['hand','Carry'],['person','Survivor'],['sand','Sand',SAND],['water','Water',WATER],['seed','Jungle',SEED],['fire','Fire',FIRE],['mango','Mango',MANGO],['rock','Rock',ROCK],['dig','Dig'],['boom','Dynamite']];
@@ -2190,7 +2243,7 @@ $('fresh').onclick=()=>{if(Date.now()-sure>3500){sure=Date.now();$('fresh').text
 const KEY='mango-island-2',OLD='mango-island-1';
 function state(){const c=[];for(let i=0;i<N;){let n=1;while(i+n<N&&cell[i+n]==cell[i]&&(cell[i]!=WRECK||aux[i+n]==aux[i]))n++;c.push(cell[i],n,cell[i]==WRECK?aux[i]:0);i+=n}
  const my=inCase()?{...mystery,list:mystery.list.map(p=>p.name),liar:mystery.liar.name,asked:[...mystery.asked]}:null;
- return{v:3,w:W,all:1,caseGap,bagged,kit,wedGap,babyGap,graves,raft,sea,ship,mourn:party?.k=='bury'?[...party.m,...mourn]:mourn,soak,known,raftIn,juice,mind,fog,storm,plane,omen,dark,stranger,my,calmFor,mindGap,soloGap,nextEvent,nightNo,crabs,out,reports,bonds,rooms,stores,nextId,at:Date.now(),market,c,seed,people,time,left,hatch,saves}}
+ return{v:3,w:W,all:1,diary,caseGap,bagged,kit,wedGap,babyGap,graves,raft,sea,ship,mourn:party?.k=='bury'?[...party.m,...mourn]:mourn,soak,known,raftIn,juice,mind,fog,storm,plane,omen,dark,stranger,my,calmFor,mindGap,soloGap,nextEvent,nightNo,crabs,out,reports,bonds,rooms,stores,nextId,at:Date.now(),market,c,seed,people,time,left,hatch,saves}}
 let awayFor=0;
 /* the smaller island cannot be stretched, but its people can move */
 const FIELDS=['name','trait','skin','shirt','hair','food','rest','fun','crave','clean','age','grime'];
@@ -2220,7 +2273,7 @@ function load(s){if(s?.v!=3||!s.c||!s.people||!Array.isArray(s.rooms))return fal
  recallLife(s);for(const p of people)if(p.wasJob!=null)backToWork(p);
  reports=(s.reports||[]).filter(x=>x&&Array.isArray(x.lines)&&x.name&&x.at&&typeof x.at=='string').slice(-6);bonds={};
  for(const [k,b] of Object.entries(s.bonds||{})){const n=k.split('|');if(n.length==2&&n.every(x=>everyone().some(p=>p.name==x))&&b.v>=-100&&b.v<=100)bonds[k]={v:b.v,love:[1,2].includes(b.love)?b.love:0,why:String(b.why||''),...(b.wed&&b.love==2?{wed:1}:{}),...(b.kin?{kin:1}:{})}}
- if(!s.bonds)firstImpressions();nightNo=s.nightNo|0;nextEvent=clamp(+(s.nextEvent??2400)||0,60,8400);const num=(v,a,b,d=a)=>Number.isFinite(v)?clamp(v,a,b):d,pt=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y);stranger=num(s.stranger,0,CASE);caseGap=num(s.caseGap,0,DAY*3,0);mystery=recall(s.my);if(mystery&&!stranger)stranger=DAY;dark=typeof s.dark=='boolean'?s.dark:null;omen=s.omen&&['lights','fog','crab','knock','quiet'].includes(s.omen.kind)&&s.omen.t>=0?{kind:s.omen.kind,t:s.omen.t|0,done:!!s.omen.done,side:s.omen.side<0?-1:1,lights:(Array.isArray(s.omen.lights)?s.omen.lights:[]).filter(l=>Number.isFinite(l?.x))}:null;storm=num(s.storm,0,700);raftIn=num(s.raftIn,0,7200);juice=num(s.juice,0,24,24);calmFor=num(s.calmFor,60,11000,5400);mindGap=num(s.mindGap,0,8000,4200);soloGap=num(s.soloGap,0,23000,9000);eyes=[];crabs=Array.isArray(s.crabs||s.bears)?s.crabs||s.bears:[];time=s.time;left=s.left;hatch=s.hatch;saves=s.saves;sticks=[];bits=[];growers=[];puffs=[];fog=pt(s.fog)&&s.fog.life>0?s.fog:null;plane=pt(s.plane)&&s.plane.x<W?s.plane:null;magnet=0;mind=[1,2].includes(s.mind)?s.mind:0;if(s.magnet>0||!(left>0))left=120;shake=0;const mk=s.market;market=mk&&mk.x>0&&mk.x<W&&mk.stock>=0?{x:mk.x|0,y:80,stock:Math.min(12,mk.stock|0)}:null;rooms=s.rooms.filter(m=>Object.hasOwn(KINDS,m.kind)&&m.c>=0&&m.c<6&&m.q>=0&&m.q<ROWS);nextId=Math.max(0,...rooms.map(m=>+m.id||0))+1;for(const k in stores)stores[k]=clamp(+s.stores?.[k]||0,0,k=='scrap'?999:99);for(const p of people)if(!rooms.some(m=>m.id==p.job))p.job=null;oneWild();openShop();backdrop();reveal();joined=s.all?0:gather();soak=Number.isFinite(s.soak)?clamp(s.soak,0,5400):5400;awayFor=s.at?Date.now()-s.at:0;if(awayFor<-5000)shiftTrips(awayFor);return true}
+ if(!s.bonds)firstImpressions();nightNo=s.nightNo|0;diary=(Array.isArray(s.diary)?s.diary:[]).slice(0,40).filter(d=>d&&typeof d.t=='string').map(d=>({t:d.t.slice(0,240),w:String(d.w).slice(0,20)}));nextEvent=clamp(+(s.nextEvent??2400)||0,60,8400);const num=(v,a,b,d=a)=>Number.isFinite(v)?clamp(v,a,b):d,pt=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y);stranger=num(s.stranger,0,CASE);caseGap=num(s.caseGap,0,DAY*3,0);mystery=recall(s.my);if(mystery&&!stranger)stranger=DAY;dark=typeof s.dark=='boolean'?s.dark:null;omen=s.omen&&['lights','fog','crab','knock','quiet'].includes(s.omen.kind)&&s.omen.t>=0?{kind:s.omen.kind,t:s.omen.t|0,done:!!s.omen.done,side:s.omen.side<0?-1:1,lights:(Array.isArray(s.omen.lights)?s.omen.lights:[]).filter(l=>Number.isFinite(l?.x))}:null;storm=num(s.storm,0,700);raftIn=num(s.raftIn,0,7200);juice=num(s.juice,0,24,24);calmFor=num(s.calmFor,60,11000,5400);mindGap=num(s.mindGap,0,8000,4200);soloGap=num(s.soloGap,0,23000,9000);eyes=[];crabs=Array.isArray(s.crabs||s.bears)?s.crabs||s.bears:[];time=s.time;left=s.left;hatch=s.hatch;saves=s.saves;sticks=[];bits=[];growers=[];puffs=[];fog=pt(s.fog)&&s.fog.life>0?s.fog:null;plane=pt(s.plane)&&s.plane.x<W?s.plane:null;magnet=0;mind=[1,2].includes(s.mind)?s.mind:0;if(s.magnet>0||!(left>0))left=120;shake=0;const mk=s.market;market=mk&&mk.x>0&&mk.x<W&&mk.stock>=0?{x:mk.x|0,y:80,stock:Math.min(12,mk.stock|0)}:null;rooms=s.rooms.filter(m=>Object.hasOwn(KINDS,m.kind)&&m.c>=0&&m.c<6&&m.q>=0&&m.q<ROWS);nextId=Math.max(0,...rooms.map(m=>+m.id||0))+1;for(const k in stores)stores[k]=clamp(+s.stores?.[k]||0,0,k=='scrap'?999:99);for(const p of people)if(!rooms.some(m=>m.id==p.job))p.job=null;oneWild();openShop();backdrop();reveal();joined=s.all?0:gather();soak=Number.isFinite(s.soak)?clamp(s.soak,0,5400):5400;awayFor=s.at?Date.now()-s.at:0;if(awayFor<-5000)shiftTrips(awayFor);return true}
 function store(){if(frozen||magnet)return;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
 let last=0,acc=0;
 function step(){tick++;if(hush>0)hush--;if(raftIn>0)raftIn--;if(tick%240==0&&juice<24)juice=Math.max(0,juice)+1;
