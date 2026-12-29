@@ -1147,7 +1147,7 @@ $('all-home').onclick=()=>{if(!ship)return;const s=staying(),n=everyone().length
  $('won-title').textContent=pick(['You got them home!','Rescued!','Land! The other kind!']);
  fill('won-list',[`${n} ${n==1?'person is':'people are'} going home. ${pick(['They already miss the mangoes.','Every single one of them asked about the wifi.','All of them are sunburned in the same shape.'])}`,nightNo?`You survived ${nightNo} night${nightNo==1?'':'s'}. The crab wants a rematch.`:'You were here less than a day. That barely counts as lost luggage.',`The button was pressed ${saves} time${saves==1?'':'s'}. Whose problem is it now?`,s.length?`${listed(s.map(p=>p.name))} waved from the beach, then went back to ${pick(['the hammock','fishing','arguing with a coconut'])}.`:'The island is empty. The crabs have already moved into the good hammock.']);
  $('won-stay').hidden=!s.some(p=>!p.kid);$('won-stay').textContent=`Keep playing with ${s.length==1?s[0].name:`the ${s.length} who stayed`}`;$('won').showModal()};
-$('won-new').onclick=()=>{if(!ship)return;ship=false;$('won').close();care(null);mode(false);held=null;island();keys();paint.on=0;log('A new island. New people. Same button.');store();roll()};
+$('won-new').onclick=()=>{if(!ship)return;ship=false;$('won').close();care(null);mode(false);held=null;island();keys();paint.on=0;log('A new island. New people. Same button.');store()};
 $('won-stay').onclick=()=>{if(!ship)return;const s=staying();for(const o of out)if(s.includes(o.p)){o.p.x=homeOf(o);o.p.y=surface(o.p.x)-1;o.p.raft=false;o.p.act=null}out=[];sea=null;ship=false;raft={got:[],on:[]};mystery=null;stranger=0;party=null;held=null;people=s;const ok=new Set(s.map(p=>p.name));for(const k in bonds)if(!k.split('|').every(n=>ok.has(n)))delete bonds[k];raftIn=0;$('won').close();care(null);home=true;log(`It's quiet. ${listed(s.map(p=>p.name))} ${s.length>1?'have':'has'} the island now. Somebody still has to press the button.`);store()};
 /* tapping the raft or a grave */
 function poke(p){if(raft.on.length&&!sea&&Math.abs(p.x-DOCK)<13&&Math.abs(p.y-SEA+4)<14){openRaft();return true}
@@ -1179,9 +1179,11 @@ const LATER=8.9,FILM_END=20.5+LATER,CAPS=[[.4,'Now boarding: a very normal fligh
  LINE=[[2.4,1,'I called the window'],[4.3,3,'Is nine forks too many?'],[6.2,5,'I have a good feeling']],
  CHAT=[[11.6,1,'Is this Terminal B?'],[13.9,3,'I\'m leaving a bad review'],[16.2,0,'Has anyone seen my shoe?'],[18.2,4,'I call the hammock!']];
 function curtain(on){for(const i of ['stage','deck'])$(i).inert=on;$('film').hidden=!on}
-function title(ok,done){awake=done;film={k:'title',t:0};curtain(true);$('film').className='title';$('cap').textContent='';$('go').textContent=ok?'Continue':'Play';$('replay').hidden=!ok;
- $('intro').textContent=ok?`${nightNo?`Night ${nightNo}`:'Day 1'}. ${everyone().length} people. One button.`:'One island. 32 survivors. One very important button.';$('go').onclick=()=>ok?curtainUp():roll(done);$('replay').onclick=()=>roll(done);$('go').focus({preventScroll:true})}
-function roll(done){awake=done||(()=>{});const all=mixed(people.filter(p=>!p.kid));film={k:'crash',t:0,cast:all.slice(0,18).map(p=>({...p,age:0,grime:0,rest:90,fun:80,hp:100})),tick0:tick,cap:-1};curtain(true);$('film').className='';$('skip').focus({preventScroll:true})}
+let watched=false;try{watched=!!localStorage.getItem('hollow-cay-film')}catch{}
+const sawIt=()=>{watched=true;try{localStorage.setItem('hollow-cay-film','1')}catch{}};
+function title(ok,done){if(ok)sawIt();awake=done;film={k:'title',t:0};curtain(true);$('film').className='title';$('cap').textContent='';$('go').textContent=ok?'Continue':'Play';$('replay').hidden=!watched;
+ $('intro').textContent=ok?`${nightNo?`Night ${nightNo}`:'Day 1'}. ${everyone().length} people. One button.`:'One island. 32 survivors. One very important button.';$('go').onclick=()=>watched?curtainUp():roll(done);$('replay').onclick=()=>roll(done);$('go').focus({preventScroll:true})}
+function roll(done){sawIt();awake=done||(()=>{});const all=mixed(people.filter(p=>!p.kid));film={k:'crash',t:0,cast:all.slice(0,18).map(p=>({...p,age:0,grime:0,rest:90,fun:80,hp:100})),tick0:tick,cap:-1};curtain(true);$('film').className='';$('skip').focus({preventScroll:true})}
 function curtainUp(){if(film?.tick0!=null)tick=film.tick0;film=null;$('reel').width=$('reel').height=1;curtain(false);redraw=true;const f=awake;awake=()=>{};f()}
 $('skip').onclick=curtainUp;
 /* the airliner, side on, nose to the right. cut: front half only. tail: the piece that came off */
@@ -1362,7 +1364,7 @@ function ending(){const n=everyone().length,who=pick(everyone())?.name||'Nobody'
   saves?`The button was pressed ${saves} time${saves==1?'':'s'}. It needed ${saves+1}.`:'The button was pressed 0 times. Bold strategy.',
   pick([`${who} still had half a mango. That's the real tragedy.`,`${who} was about to confess something. We'll never know.`,`${who} had just finished a sandcastle.`,'One giant crab survived. It says you were a terrible neighbor.','The hoarder\'s 400 forks are now in orbit.','Insurance does not cover this. We checked.',`${Math.floor(stores.scrap)} scrap is now a lot more scrap.`,'The hatch gave the experience two stars.'])]);
  $('again').textContent=pick(['Try that again','Pretend it never happened','New island, same mistakes','I\'ll press it this time']);$('over').showModal()}
-function startOver(){if(!magnet)return;$('flash').style.opacity=0;held=null;island();keys();paint.on=0;log('A new island. Keep the clock from reaching zero.');store();roll()}
+function startOver(){if(!magnet)return;$('flash').style.opacity=0;held=null;island();keys();paint.on=0;log('A new island. Keep the clock from reaching zero.');store()}
 $('over').addEventListener('close',startOver);$('again').onclick=()=>$('over').close();
 function station(){
  if(!hatch)return;
@@ -2182,7 +2184,7 @@ $('build').onclick=()=>mode(!digging);
 let was='';
 function storePanel(){const now=['food','water','power','scrap'].map(k=>Math.floor(stores[k]));if(now.join()==was)return;was=now.join();
  $('stores').innerHTML=[['Food','#ff9e2c'],['Water','#3fb4cf'],['Power','#ffd34d'],['Scrap','#b9c4c4']].map(([n,c],i)=>`<div class="${now[i]<10&&i<3?'low':''}" style="--v:${Math.min(100,now[i])}%;--c:${c}"><span>${n}</span><b>${now[i]}</b></div>`).join('')}
-$('fresh').onclick=()=>{if(Date.now()-sure>3500){sure=Date.now();$('fresh').textContent='Tap again to erase';$('fresh').classList.add('sure');setTimeout(()=>{$('fresh').textContent='New island';$('fresh').classList.remove('sure')},3500);return}opts(false);$('fresh').classList.remove('sure');sure=0;$('fresh').textContent='New island';held=null;care(null);mode(false);island();keys();paint.on=0;log('A new island. If the clock hits zero, everyone is gone.');store();roll()};
+$('fresh').onclick=()=>{if(Date.now()-sure>3500){sure=Date.now();$('fresh').textContent='Tap again to erase';$('fresh').classList.add('sure');setTimeout(()=>{$('fresh').textContent='New island';$('fresh').classList.remove('sure')},3500);return}opts(false);$('fresh').classList.remove('sure');sure=0;$('fresh').textContent='New island';held=null;care(null);mode(false);island();keys();paint.on=0;log('A new island. If the clock hits zero, everyone is gone.');store()};
 
 /* ---------- remembering the island ---------- */
 const KEY='mango-island-2',OLD='mango-island-1';
