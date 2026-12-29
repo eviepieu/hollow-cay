@@ -74,14 +74,12 @@ dialog{width:min(620px,calc(100% - 16px));max-height:calc(100% - 16px);overflow-
 dialog::backdrop{background:#04100fc4}
 dialog h2{margin:0;font-size:32px;line-height:1.05}
 dialog p{margin:8px 0 12px;font-size:16px;line-height:1.4}
-#case{display:grid;grid-template-columns:minmax(66px,1.1fr) repeat(4,minmax(0,1fr));gap:5px;align-items:center}
-#case span{font-size:14px;text-align:center}
-#case button{min-height:50px;padding:0 2px;font-size:14px;line-height:1.1;background:#dcd3b9;color:#1d2a2a}
-#case button:hover{background:#cfc4a4}#case button:disabled{opacity:1;cursor:default}
-#case button:focus-visible,.acts button:focus-visible{outline-color:#174142}
-#case .said{background:#fffdf5}#case .nap{background:#fffdf5;color:#666}
-#case .lie{background:#c3201b;color:#fff}
-#case .face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;background:#174142;color:#fff}
+#case .faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#case .face{display:flex;flex-direction:column;align-items:center;gap:0;min-height:76px;padding:4px 2px;background:#174142;color:#fff;font-size:16px;line-height:1.15}#case .face small{font-size:12px;color:#c9e0d8;min-height:14px}#case .face.clear{background:#3c6b4c}#case .face[aria-pressed=true] small{color:#1b0a02}#case .face img{width:54px;height:54px;margin:0}
+#case .file{margin-top:10px;padding:10px;border-radius:12px;background:#fffdf5}#case .who{margin:0 0 8px;font-weight:600}
+#case .said{margin:0 0 8px}#case .said small{display:block;font-size:13px;color:#56625e}
+#case .ask{display:block;width:100%;min-height:44px;margin:0 0 6px;padding:6px 12px;text-align:left;font-size:16px;background:#e6dcc0;color:#1d2a2a}#case .ask:disabled{opacity:.5;cursor:default}
+#case .notes h3{margin:12px 0 2px;font-size:19px}#case .notes p{margin:2px 0 6px}#case .notes small,#case .small{font-size:14px;color:#56625e}
 #case .face:hover{background:#215556}
 #case .face[aria-pressed=true]{background:var(--hot);color:#1b0a02}
 .face img{width:44px;height:44px;margin:-4px 0 -3px}
@@ -100,7 +98,7 @@ dialog p{margin:8px 0 12px;font-size:16px;line-height:1.4}
  #keys{grid-template-columns:repeat(3,44px)}
  #clock{font-size:28px;line-height:42px}#clock b{width:25px;height:42px}
  #duty{width:auto;max-width:170px}
- dialog{padding:14px 10px}#case{gap:4px}#case button{font-size:13px;padding:0}
+ dialog{padding:14px 10px}
  #log{font-size:15px}h1{font-size:24px;left:14px}#tally{left:14px;top:42px;max-width:calc(100% - 84px)}.top{right:10px;top:10px}
 }
 @media(max-height:520px) and (orientation:landscape){
@@ -243,7 +241,7 @@ dialog .acts{position:sticky;bottom:0;z-index:2;margin:10px -4px 0;padding:10px 
 </dialog>
 <dialog id="sheet" aria-labelledby="ask">
  <button class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
- <h2 id="ask">Who wasn't on the plane?</h2>
+ <h2 id="ask">The stranger</h2>
  <p id="lead" role="status"></p>
  <div id="case"></div>
  <div class="acts"><button id="later">Not now</button><button id="accuse">Accuse</button></div>
@@ -341,7 +339,7 @@ const site=x=>Math.abs(x-G-648)<15||x>738+G&&x<792+G||x>945+G;
 function meadow(){for(let x=CUT+4;x<CUT+G;x+=(Math.sin(x*.035+seed)>.1?rnd(4,9):rnd(12,26))|0)if(ground(x)<SEA-3)plant(x,ground(x)-1)}
 function wilds(){for(let x=540+G;x<1000+G;x+=(x<706+G?rnd(3,6):rnd(4,8))|0)if(!site(x)&&ground(x)<SEA-3&&ground(x)>40)plant(x,ground(x)-1)}
 function island(){
- seed=rnd(0,50);cell.fill(0);people=[];out=[];reports=[];bonds={};crabs=[];sticks=[];bits=[];growers=[];puffs=[];fog=plane=null;dark=null;omen=null;eyes=[];nightNo=0;nextEvent=3000;storm=0;raftIn=0;juice=24;calmFor=5400;mindGap=4200;soloGap=9000;stranger=0;mystery=null;
+ seed=rnd(0,50);cell.fill(0);people=[];out=[];reports=[];bonds={};crabs=[];sticks=[];bits=[];growers=[];puffs=[];fog=plane=null;dark=null;omen=null;eyes=[];nightNo=0;nextEvent=3000;storm=0;raftIn=0;juice=24;calmFor=5400;mindGap=4200;soloGap=9000;stranger=0;mystery=null;caseGap=0;
  time=.13;left=120;mind=0;hatch=true;magnet=0;$('flash').style.opacity=0;shake=0;saves=0;entered=0;
  known=0;recallLife({});stirGap=1500;feud=null;feudGap=5000;mistX=ZONES[0].from;trail=null;landscape();
  rooms=[];nextId=1;stores={food:40,water:45,power:45,scrap:60};
@@ -589,7 +587,7 @@ function discover(o,z){while(known<=z){const n=ZONES[known++].n;(o.first??=[]).p
 function walkers(){
  mistX+=clamp(frontier()-mistX,-.8,.8);
  for(const o of out){const p=o.p,u=clamp((Date.now()-o.start)/(o.end-o.start),0,1),a=homeOf(o),b=goalOf(o),old=p.x;
-  const s=u<.4?u/.4:u<.62?1:(1-u)/.38,stay=u>=.4&&u<.62,w=stay?Math.sin((u-.4)*(o.end-o.start)/3200)*9:0;
+  const ez=v=>v-Math.sin(v*TAU)/TAU*.62,s=u<.44?ez(u/.44):u<.56?1:ez((1-u)/.44),stay=u>=.44&&u<.56,w=stay?Math.sin((u-.44)*(o.end-o.start)/3200)*9:0;
   p.x=a+(b-a)*s+w;const slow=stay&&(tick+p.name.length*90)%420<230;if(slow&&o.hold!=null)p.x=o.hold;o.hold=slow?p.x:null;
   if(!slow&&stay)p.x=old+clamp(p.x-old,-.2,.2);
   if(Math.abs(p.x-old)>.004)p.d=p.x>old?1:-1;p.y=surface(p.x);p.wet=false;p.idle=slow?9:0;p.act=slow?{k:'collect',n:9}:null;p.st=0;p.raft=at(p.x|0,(p.y|0)+1)==WATER;
@@ -636,7 +634,7 @@ const NOTE={brave:'Brave: far less likely to get hurt.',lazy:'Lazy: takes half a
 Object.assign(NOTE,{bossy:'Bossy: will boss the jungle around.',thief:'Sticky fingers: good at finding things. Count them after.',gossip:'Gossip: will come home with stories.',hothead:'Hothead: may fight a tree.',flirt:'Flirt: will wink at whoever they meet.'});
 function depart(p){
  if(p.lured){const now=Date.now(),from=p.x;p.lured=false;p.exp=null;p.act=p.goal=p.trip=null;p.job=null;out.push({p,from,at:'jungle',start:now,end:now+12e4,ev:R()*FORKS.length|0,pick:null,skip:true,lured:true});store();return}
- const e=PLACES[p.exp.at],now=Date.now();out.push({p,from:p.x,zone:Math.min(R()*4|0,known,3),at:p.exp.at,start:now,end:now+e.min*6e4*(is(p,'lazy')?1.5:1),ev:R()*FORKS.length|0,pick:null,...(p.exp.at=='solo'?{skip:true,why:p.exp.why,lunch:p.exp.lunch}:{})});const alone=p.exp.at=='solo';p.exp=null;p.act=p.goal=p.trip=null;log(alone?`${p.name} vanished into the trees, humming.`:`${p.name} is off to ${e.n.toLowerCase().replace(/^over/,'go over')}.`);store()}
+ const e=PLACES[p.exp.at],now=Date.now();out.push({p,from:p.x,zone:Math.min(R()*4|0,known,3),at:p.exp.at,start:now,end:now+e.min*6e4*(is(p,'lazy')?1.5:1),ev:R()*FORKS.length|0,pick:null,...(p.exp.prove?{prove:1,skip:true}:{}),...(p.exp.at=='solo'?{skip:true,why:p.exp.why,lunch:p.exp.lunch}:{})});const alone=p.exp.at=='solo';p.exp=null;p.act=p.goal=p.trip=null;if(e!==PLACES.solo&&out.at(-1)&&people.length)say(pick(people.filter(q=>q!==p&&!q.kid&&Math.abs(q.x-p.x)<60))||{},pick(['Bring snacks!','Do not touch anything!','Be back before dinner!']),120);log(alone?`${p.name} vanished into the trees, humming.`:`${p.name} is off to ${e.n.toLowerCase().replace(/^over/,'go over')}.`);store()}
 const minutes=o=>{const m=Math.ceil((o.end-Date.now())/6e4);return m<=1?'in under a minute':`in about ${m} minutes`};
 /* ---------- things people packed: carry-ons, backpacks, clothes, and water to wash in ---------- */
 const TUB=289,NOKIT=()=>({books:0,meds:0,cd:0,tub:0,had:0});let kit=NOKIT();
@@ -706,6 +704,7 @@ function findBag(o,p,got){
 /* a proper backpack, straps and all */
 function drawPack(c,n){const a=hue(BAGCOL[(n+2)%5]),b=hue(BAGCOL[(n+2)%5],.68),box=(k,x,y,w,h,q)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,q);c.fill()};box(a,-2.75,-6.75,2.3,3.5,.75);box(b,-2.95,-5,1.5,1.55,.4);box(b,-2.75,-6.75,2.3,1.05,.6);box(hue('#e7c56a'),-1.85,-5.95,.32,.42,.08);box(hue('#8d6f52'),-2.6,-7.35,2,.72,.36)}
 function comeBack(o){
+ if(o.prove){if(R()<.25){lose(o.p,true);reports.push({name:o.p.name,at:'The deep jungle',lines:[`${o.p.name} never came back.`,'There was a note on a tree. It said: lovely camp, bit loud.'],loot:''});store();return}stores.scrap=Math.min(999,stores.scrap+20);stores.food=Math.min(99,stores.food+10)}
  if(!o.lured&&PARTS[o.at]&&!raft.got.includes(o.at)&&!raft.on.includes(o.at)&&!sea){raft.got.push(o.at);o.part=PARTS[o.at][2]+' Open the menu, then Raft.'}
  if(!o.lured)discover(o,o.at=='solo'?o.zone??0:PLACES[o.at].z);
  if(o.at=='solo'){soloHome(o);return}
@@ -719,8 +718,8 @@ function comeBack(o){
  if(is(p,'hoarder'))got.scrap=Math.round(got.scrap*1.5);if(is(p,'hungry'))got.food=Math.round(got.food*.5);if(is(p,'addict'))p.crave=Math.max(0,p.crave-45);if(is(p,'dramatic'))p.fun=100;if(is(p,'wild'))got.food+=12;
  p.food=Math.max(20,p.food-20);p.rest=Math.max(15,p.rest-25);if(hurt){p.hp=45;p.rest=Math.min(p.rest,25);lines.push('Came home limping. A mango or the sick bay will fix that.')}
  const bag=findBag(o,p,got);if(bag)lines.unshift(bag);const co=findCarry(o,p,got),fw=findWater(o,p,got);if(co)lines.unshift(co);if(fw)lines.push(fw);if(o.first)lines.unshift(`The first person ever to see ${o.first.join(' and ')}.`);if(o.at=='spring')p.rest=100;if(o.part)lines.unshift(o.part);
- p.x=homeOf(o);p.y=surface(p.x)-1;p.raft=false;p.vx=p.vy=0;p.act=p.goal=p.trip=p.exp=null;p.job=null;p.idle=0;people.push(p);say(p,'I\'m back!',160);
- if(meet&&grown().length<CAP){const q=person(p.x-6,surface(p.x-6)-1);say(q,'You have a village?',200);tie(p,q,48,'after being found in the jungle');lines.push(`Brought someone home. Meet ${q.name}, who is ${called(q)}.`)}
+ const seen=trail===o;p.x=homeOf(o);p.y=surface(p.x)-1;p.raft=false;p.vx=p.vy=0;p.act=p.goal=p.trip=p.exp=null;p.job=null;p.act={k:'home',n:300};people.push(p);if(seen){trail=null;home=false}say(p,'I\'m back!',160);
+ if(meet&&grown().length<CAP){const q=person(p.x-6,surface(p.x-6)-1);q.ok=1;say(q,'You have a village?',200);tie(p,q,48,'after being found in the jungle');lines.push(`Brought someone home. Meet ${q.name}, who is ${called(q)}.`)}
  for(const k in got){got[k]=Math.max(0,got[k]);stores[k]=Math.min(k=='scrap'?999:99,stores[k]+got[k])}
  reports.push({name:p.name,at:e.n,lines,loot:Object.entries(got).filter(([,v])=>v).map(([k,v])=>`+${v} ${k}`).join('   ')});reports=reports.slice(-6);log(`${p.name} is back from ${e.n.toLowerCase()}.`);beep(780,.2)}
 const asking=o=>o.pick==null&&!o.skip&&Date.now()>o.start+(o.end-o.start)*.4;
@@ -730,7 +729,7 @@ function expeditions(){
  walkers();chip();
  if(tick%30)return;
  for(const o of out.filter(o=>Date.now()>=o.end)){out=out.filter(q=>q!==o);comeBack(o);store()}
- const q=out.find(asking),n=$('news');const who=packing();n.hidden=!q&&!who&&!reports.length&&!stranger&&!ship&&!feud;const t=q?`${q.p.name} needs a decision`:who?`${who.name} is leaving!`:ship?'A rescue ship is here!':feud?`${feud.a} vs ${feud.b}!`:stranger?'Find the stranger':reports.length?reports[0].at=='Lost at sea'?'News from the sea':`${reports[0].name} ${/ and /.test(reports[0].name)?'are':'is'} back. See the story`:'';if(n.textContent!=t){n.textContent=t;if(q)beep(560,.12)}}
+ const q=out.find(asking),n=$('news');const who=packing();n.hidden=!q&&!who&&!reports.length&&!stranger&&!ship&&!feud;const t=q?`${q.p.name} needs a decision`:who?`${who.name} is leaving!`:ship?'A rescue ship is here!':feud?`${feud.a} vs ${feud.b}!`:reports.length?reports[0].at=='Lost at sea'?'News from the sea':`${reports[0].name} ${/ and /.test(reports[0].name)?'are':'is'} back. See the story`:stranger?mystery?.sneak?'Someone is sneaking!':mystery?.caught?'The stranger confessed':mystery?.drop?'A clue near camp':mystery?.fresh?'The stranger: something new':'The stranger case':'';if(n.textContent!=t){n.textContent=t;if(q)beep(560,.12)}}
 const fill=(id,a)=>$(id).replaceChildren(...a.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
 function buttons(list){$('picks').replaceChildren(...list.map(([t,f],i)=>{const b=document.createElement('button');b.id='pick'+i;b.textContent=t;b.onclick=()=>{$('report').close();f?.()};return b}))}
 $('news').onclick=()=>{const o=out.find(asking);
@@ -739,7 +738,7 @@ $('news').onclick=()=>{const o=out.find(asking);
   buttons([['Talk them down',ok(talkDown)],['Pack them a lunch',ok(p=>{stores.food=Math.max(0,stores.food-6);setOff(p,true)})],['Let them go',ok(p=>setOff(p))]])}
  else if(ship){openShip();return}
  else if(feud){settle();if(!feud)return}
- else if(stranger){investigate();return}
+ else if(stranger&&!reports.length){investigate();return}
  else{const x=reports.shift();if(!x)return;$('rep').textContent=x.at=='Lost at sea'?x.at:`${x.name}'s trip: ${x.at.toLowerCase()}`;fill('tale',x.lines);$('loot').textContent=x.loot;buttons([['Good work']]);store()}
  $('news').hidden=true;$('report').showModal()};
 $('explore').onclick=()=>{const p=pet;if(!p)return;if(p.kid){say(p,'I\'m going to space instead',120);log(`${p.name} is too little for expeditions.`);return}if(p.exp){p.exp=null;p.goal=null;log(`${p.name} is staying after all.`);petPanel();return}
@@ -773,7 +772,7 @@ function talked(p,a){const q=people.find(q=>q.name==a.who);if(!q||p.name>a.who)r
  if(a.k=='argue'){if(R()<.22)tie(p,q,rnd(14,26),`after making up over ${a.about}`);else tie(p,q,-rnd(9,20),`after a fight about ${a.about}`)}
  else tie(p,q,a.k=='date'?rnd(3,8):rnd(8,17),a.k=='date'?'after watching the waves together':'after a good gossip')}
 function lose(p,ran){
- if(mystery&&!mystery.done&&p===mystery.liar){mystery=null;stranger=0;log(`${p.name} was the stranger all along. Nobody knows how to feel.`)}setTimeout(store);
+ if(mystery&&!mystery.done&&p===mystery.liar){mystery=null;stranger=0;caseGap=DAY*2;log(`${p.name} was the stranger all along. Nobody knows how to feel.`)}setTimeout(store);
   // someone is gone for good
  if(!ran&&!p.sunk)mourn.push({n:p.name});
  for(const q of people){const v=feel(p.name,q.name),love=bondOf(p.name,q.name)?.love==2;if(v>=35){q.fun=Math.min(q.fun,love?3:18);if(!inShaft(q.x,q.y)&&!q.trip)q.act={k:'grieve',n:love?1500:600,who:p.name};say(q,ran?'I trusted them':'I can\'t believe it',200)}}
@@ -885,8 +884,8 @@ function doing(p){
  const a=p.act;
  if(p===held)return'Being carried around';if(p.flee)return'Making a run for it';if(p.scared)return'Running for their life';if(p.wet)return'Going for a swim';if(p.exp&&!a)return p.exp.at=='solo'?'Marching off alone':'Setting off to explore';if(p.trip)return p.job==null?'Climbing up for air':'Climbing down to work';if(p.goal?.k=='enter')return'Heading for the hatch';
  const myRoom=roomAt(p.x,p.y);if(a?.k=='work'&&myRoom)return KINDS[myRoom.kind].job;if(a?.k=='fix')return{crabs:'Chasing crabs',sparks:'Putting out sparks',leak:'Plugging the leak'}[myRoom?.bad?.k]||'Cleaning up';
- if(a?.k=='vision')return VISIONS[a.who]?.d||'Seeing things';if(a?.k=='pack')return'Packing for a solo adventure';if(a)return PLAY[a.k]||{read:'Reading a book',tunes:'Listening to whale noises',wash:'Having a wash',listen:'Listening to the jungle',collect:'Picking through junk',stock:'Sorting the pile',sell:'Running the market',shop:'Haggling at the market',nap:'Fast asleep',faint:'Fainting for attention',slip:'Hiding from everyone',search:'Pacing, fighting a craving',fish:'Fishing',pick:'Picking fruit',pantry:'Raiding the hatch pantry',eat:'Eating a mango',gaze:'Staring at the sea',hello:'Saying hello',guard:'Guarding the hatch',argue:`Fighting with ${a.who} over ${a.about}`,date:`Watching the waves with ${a.who}`,stir:'Causing trouble',guest:party?.k=='bury'?'Saying goodbye':'At the wedding',vow:'Getting married',grieve:`Missing ${a.who}`,chat:`Gossiping with ${a.who}`}[a.k];
- if(p.goal)return p.trait=='hoarder'?(p.haul?'Dragging junk home':p.goal.k=='sell'?'Off to open the market':'Hunting for treasure'):p.goal.k=='guard'?'Off to stand guard':p.goal.k=='wash'?'Off to have a wash':p.goal.k=='stir'?'Looking for trouble':p.goal.k=='vow'?'Walking to the arch':p.goal.k=='guest'?(party?.k=='bury'?'Going to the funeral':'Going to the wedding'):p.goal.k=='hello'?'Going to see a friend':'Heading to the market';
+ if(a?.k=='vision')return VISIONS[a.who]?.d||'Seeing things';if(a?.k=='pack')return'Packing for a solo adventure';if(a)return PLAY[a.k]||{read:'Reading a book',tunes:'Listening to whale noises',wash:'Having a wash',listen:'Listening to the jungle',collect:'Picking through junk',stock:'Sorting the pile',sell:'Running the market',shop:'Haggling at the market',nap:'Fast asleep',faint:'Fainting for attention',slip:'Hiding from everyone',search:'Pacing, fighting a craving',fish:'Fishing',pick:'Picking fruit',pantry:'Raiding the hatch pantry',eat:'Eating a mango',gaze:'Staring at the sea',hello:'Saying hello',guard:'Guarding the hatch',argue:`Fighting with ${a.who} over ${a.about}`,date:`Watching the waves with ${a.who}`,stir:'Causing trouble',home:'Catching their breath',sneak:'Up to something',guest:party?.k=='bury'?'Saying goodbye':'At the wedding',vow:'Getting married',grieve:`Missing ${a.who}`,chat:`Gossiping with ${a.who}`}[a.k];
+ if(p.goal)return p.trait=='hoarder'?(p.haul?'Dragging junk home':p.goal.k=='sell'?'Off to open the market':'Hunting for treasure'):p.goal.k=='guard'?'Off to stand guard':p.goal.k=='sneak'?'Up to something':p.goal.k=='wash'?'Off to have a wash':p.goal.k=='stir'?'Looking for trouble':p.goal.k=='vow'?'Walking to the arch':p.goal.k=='guest'?(party?.k=='bury'?'Going to the funeral':'Going to the wedding'):p.goal.k=='hello'?'Going to see a friend':'Heading to the market';
  if(onButton(p))return p.faith>0?'On button duty':'Doubting the button';if(myRoom)return'Taking a break';
  if(p.food<20)return'Wandering, very hungry';if(p.rest<20)return'Wandering, half asleep';if(p.fun<20)return'Wandering, bored stiff';
  return p.idle>0?(p.trait=='lazy'?'Avoiding work':'Taking a breather'):(p.trait=='brave'?'Patrolling the beach':p.trait=='hungry'?'Sniffing out snacks':p.trait=='wild'?'Following some tracks':'Going for a walk')}
@@ -898,7 +897,7 @@ addEventListener('pointerdown',e=>{if(!$('opts').hidden&&!e.target.closest?.('.t
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('opts').hidden){opts(false);$('menu').focus()}});
 function care(p){if(p&&digging)mode(false);trail=null;home=false;pet=p||null;follow=true;$('pet').hidden=!pet;$('box').hidden=!!pet;if(pet)log(pet.kid?`${pet.name} is ${days(pet)} day${days(pet)==1?'':'s'} old and has questions.`:`${pet.name} ${pet.trait=='addict'&&clean(pet)?'is in recovery, and doing well.':TRAITS[pet.trait].about}`);corner();petPanel()}
 function petPanel(){
- if(!pet)return;if(!people.includes(pet)){care(people[0]);if(!pet)return}
+ if(!pet)return;if(!people.includes(pet)){const o=out.find(o=>o.p===pet),q=pet;if(o){care(null);trail=o;follow=true;log(`${q.name} is walking off to ${PLACES[o.at].n.toLowerCase().replace(/^over/,'go over')}. Back ${minutes(o)}.`)}else care(people[0]);if(!pet)return}
  $('petname').textContent=pet.name;$('doing').textContent=doing(pet);const ad=pet.trait=='addict';$('trait').textContent=pet.kid?`Kid, day ${days(pet)}`+(pet.trait2?`, ${mix2t(pet)}`:''):(ad&&clean(pet)?'In recovery':mix2t(pet))+`, day ${days(pet)}`;const ho=pet.trait=='hoarder'&&market;$('crave-row').hidden=!ad&&!ho;$('extra').textContent=ho?'Stock':'Craving';$('m-crave').className=ho?'':'low';$('m-crave').style.width=(ho?market.stock/12*100:pet.crave)+'%';$('explore').textContent=pet.exp?'Stay':'Explore';$('nap').textContent=pet.act?.k=='nap'?'Wake':'Nap';
  for(const k of ['food','rest','fun']){const u=$('m-'+k);u.style.width=pet[k]+'%';u.className=pet[k]<25?'low':''}}
 const turn=d=>{if(pet&&people.length)care(people[(people.indexOf(pet)+d+people.length)%people.length])};
@@ -990,7 +989,7 @@ function minds(){
  if(tick%120)return;mindGap-=120;soloGap-=120;
  if(mindGap<=0&&!people.some(p=>p.act?.k=='vision')){mindGap=240;const p=odds(people.filter(free),frayed);
   if(p&&frayed(p)>.06){mindGap=rnd(4500,8000);see(p)}}
- if(soloGap<=0){soloGap=480;const p=people.length>4&&out.length<2&&!people.some(q=>q.act?.k=='pack'||q.exp)&&!stranger?odds(people.filter(q=>free(q)&&!inRoom(q.x,q.y)),frayed):null;
+ if(soloGap<=0){soloGap=480;const p=people.length>4&&out.length<2&&!people.some(q=>q.act?.k=='pack'||q.exp)?odds(people.filter(q=>free(q)&&!inRoom(q.x,q.y)),frayed):null;
   if(p&&frayed(p)>.1){soloGap=rnd(13000,23000);packUp(p)}}}
 function see(p,k){k??=pick(Object.keys(VISIONS).filter(k=>k!='whale'||!inRoom(p.x,p.y)));p.act={k:'vision',n:900,who:k};log(`${p.name} ${VISIONS[k].log}`)}
 function packUp(p){const i=R()*SOLO.length|0;p.act={k:'pack',n:1500,who:i};say(p,SOLO[i][1],240);log(`${p.name} is packing a bag. They want to go ${SOLO[i][0]}, alone.`)}
@@ -1053,7 +1052,7 @@ function mischief(){
  if(tick%20==0)for(const p of people)if(p.goal?.k=='stir'){const q=people.find(q=>q.name==p.goal.who);if(q&&Math.abs(q.x-p.goal.x)>9)p.goal.x=q.x+(q.x>p.x?-4:4)}
  if(feud){const r=rivals();if(r.some(p=>!p)||--feud.t<=0){if(r.every(Boolean)){tie(r[0],r[1],-8,'because nobody stepped in');log(`${feud.a} and ${feud.b} gave up yelling. Nobody won. Nobody forgot.`)}feud=null;feudGap=9000}}
  else if(feudGap>0)feudGap--;else if(tick%300==0&&!night()&&!crabs.length){const k=pick(Object.keys(bonds).filter(k=>bonds[k].v<=-45)),r=k?.split('|').map(n=>people.find(p=>p.name==n));if(r?.every(p=>p&&!p.kid&&free(p)))startFeud(...r)}
- if(stirGap>0)stirGap--;if(stirGap>0||tick%60||night()||crabs.length||fog||storm||party||magnet||mystery&&!mystery.done)return;
+ if(stirGap>0)stirGap--;if(stirGap>0||tick%60||night()||crabs.length||fog||storm||party||magnet)return;
  const p=pick(stirring()),q=p&&(R()<.7&&grudge(p)||beside(p,260));stirGap=q?rnd(1300,2600):120;if(q){send(p,q.x+pick([-4,4]),'stir',5);p.goal.t=1800;p.goal.who=q.name}}
 function settle(){const [p,q]=rivals()||[];if(!p||!q){feud=null;$('news').hidden=true;return}
  const a=p.name,z=q.name,end=f=>()=>{if(!feud||!people.includes(p)||!people.includes(q))return;feud=null;feudGap=9000;f();store()},side=(w,l)=>()=>{w.fun=Math.min(100,w.fun+35);l.fun=Math.max(8,l.fun-35);tie(w,l,-10,'after you took sides');if(l.job!=null&&R()<.5&&!onButton(l)){l.job=null;log(`You sided with ${w.name}. ${l.name} quit their job in protest.`)}else log(`You sided with ${w.name}. ${l.name} will remember this.`)};
@@ -1075,7 +1074,7 @@ const EULOGIES=[['I did not prepare anything. It will show.','They were... tall.
 const KIDSAY=["Why?","But WHY?","I found a bug. It's mine now.","I ate sand. It was okay.","Are we there yet? Oh. We live here.","I named the crab Steve","When I grow up I want to be a coconut","My shoe is a boat","I'm not tired!","Watch this! Watch! You didn't watch.","I can count to eleventeen","The goat told me a secret","I drew you. You're the potato.","Carry me","I had a dream about a sandwich","What's a car?","What does the button do?","Can I press it?","I'm the boss of this rock"];
 const STAYSAY=["I'm not going. You can have my seat.","Rescued from what?","My hammock is here. My life is here.","The mainland has traffic","Tell them I'm a tree now","I've never slept better","Send a postcard. Don't come back for me."];
 const oneSay=(p,s)=>{for(const q of people)q.st=0;p.say=s;p.st=190;hush=Math.max(hush,500)};
-const peaceful=()=>!night()&&!crabs.length&&!fog&&!storm&&!plane&&!magnet&&!stranger&&(time<.16||time>.76);
+const peaceful=()=>!night()&&!crabs.length&&!fog&&!storm&&!plane&&!magnet&&(time<.16||time>.76);
 const canCome=p=>!p.exp&&!p.flee&&!p.trip&&!p.scared&&!p.wet&&p!==held&&!p.guard&&p.act?.k!='vision'&&p.act?.k!='pack';
 function dayOff(p){if(p.job!=null){p.wasJob=p.job;p.job=null}if(inRoom(p.x,p.y)||inShaft(p.x,p.y))sendTo(p,null)}
 function backToWork(p){if(p.wasJob!=null){const m=rooms.find(m=>m.id==p.wasJob);if(m&&p.job==null&&crew(m).length<CREW)p.job=m.id;p.wasJob=null}}
@@ -1279,7 +1278,7 @@ function dusk(){
  omen={kind,t:0,done:false,lights:[]};
  if(full){hum();log(n?`Full moon tonight. The whole island is awake. ${n} guard${n==1?' is':'s are'} heading to the hatch${n<3?', and three would be safer':''}.`:'Full moon tonight. The whole island is awake, and nobody is guarding the hatch. Get people underground.');return}
  log(n?`Night is falling. ${n} guard${n==1?' is':'s are'} heading to the hatch.`:'Night is falling, and nobody is guarding the hatch. Open the menu, then Build, to post a guard.')}
-function dawn(){eyes=[];people.forEach(changeFit);if(omen&&omen.kind!='quiet')log(pick(['Morning. The trees are just trees again.','The sun is up. Count everyone.','Morning. Whatever it was, it left footprints.']));if(phase(nightNo+1)==3)log('Morning. The moon will be full tonight. Post guards, and stock up on mangoes.');else if(phase(nightNo)==3)log('You made it through the full moon. The next one is a week away.');omen=null}
+function dawn(){eyes=[];people.forEach(changeFit);caseMorning();if(omen&&omen.kind!='quiet')log(pick(['Morning. The trees are just trees again.','The sun is up. Count everyone.','Morning. Whatever it was, it left footprints.']));if(phase(nightNo+1)==3)log('Morning. The moon will be full tonight. Post guards, and stock up on mangoes.');else if(phase(nightNo)==3)log('You made it through the full moon. The next one is a week away.');omen=null}
 function nights(){
  const n=night();if(n!==dark){const first=dark===null;dark=n;if(!first)n?dusk():dawn()}
  const o=omen;if(!o)return;o.t++;
@@ -1393,50 +1392,107 @@ function panel(){
  $('tally').textContent=`${people.length} survivor${people.length==1?'':'s'}`+(crabs.length?`, ${crabs.length} giant crab${crabs.length>1?'s':''}`:'')+(out.length?`, ${out.length} exploring`:'')+(fog?', and something else':'');
 }
 
-/* ---------- the stranger ---------- */
-const FACTS=[['Meal',['Chicken','Pasta','Fish','Curry']],['Film',['Western','Romcom','Cartoon','Heist']],['Delay',['None','20 min','1 hour','3 hours']],['Seats',['Blue','Red','Grey','Green']]];
-let mystery=null,stranger=0;
-const suspects=()=>people.filter(p=>!p.kid&&!onButton(p)&&!p.exp&&!p.flee&&p.hp>0);
-function investigate(){
- if(mystery&&!mystery.done&&everyone().includes(mystery.liar)&&!mystery.liar.flee){drop();sheet();$('sheet').showModal();return}
- mystery=null;
- const list=mixed(suspects()).slice(0,5);
- if(list.length<4){log('You need four survivors off button duty.');return}
- drop();
- const truth=FACTS.map(f=>pick(f[1])),liar=pick(list),naps=mixed([0,1,2,3]);let k=0;
- const rows=list.map(p=>{
-  if(p!==liar){const nap=naps[k++%4];return truth.map((t,i)=>i==nap?'Asleep':t)}
-  const o=mixed([0,1,2,3]);return truth.map((t,i)=>i==o[0]||i==o[1]?pick(FACTS[i][1].filter(v=>v!=t)):i==o[2]?'Asleep':t)});
- mystery={list,rows,truth,liar,asked:new Set(),left:10,sel:null,done:false};
- sheet();$('sheet').showModal()}
-function sheet(){
- const m=mystery;
- if(!m.done)$('lead').textContent=m.left?`One of these ${m.list.length} never had a seat. Real passengers remember the same flight. Tap a square to ask: ${m.left} question${m.left==1?'':'s'} left.`:'No questions left. Tap a face, then accuse.';
- $('case').innerHTML='<span></span>'+FACTS.map(f=>`<span>${f[0]}</span>`).join('')+m.list.map((p,i)=>{
-  // names and colours can come back from saved data, so only known ones are drawn
-  const ok=(a,v)=>a.includes(v)?v:a[0];
-  return `<button class="face" id="f${i}" data-f="${i}" aria-pressed="${m.sel==i}" ${m.done?'disabled':''}><img alt="" src="${portrait({name:ok(NAMES,p.name),hair:ok(HAIR,p.hair),skin:ok(SKIN,p.skin),shirt:ok(SHIRT,p.shirt),fun:60,age:+p.age||0,grime:+p.grime||0})}">${ok(NAMES,p.name)}</button>`+
-   m.rows[i].map((a,j)=>{const key=i+'-'+j,seen=m.done||m.asked.has(key),lie=m.done&&a!='Asleep'&&a!=m.truth[j];
-    return `<button id="q${key}" data-q="${key}" class="${lie?'lie':seen?a=='Asleep'?'nap':'said':''}" ${seen||!m.left?'disabled':''} aria-label="${seen?a:`Ask ${ok(NAMES,p.name)} about ${FACTS[j][0]}`}">${seen?a:m.left?'Ask':''}</button>`}).join('')}).join('');
- $('later').hidden=m.done;$('accuse').disabled=!m.done&&m.sel==null;
- $('accuse').textContent=m.done?'Back to the island':m.sel==null?'Tap a face to accuse':`Accuse ${m.list[m.sel].name}`}
-$('case').onclick=e=>{const b=e.target.closest('button'),m=mystery;if(!b||!m||m.done)return;
- if(b.dataset.q&&m.left&&!m.asked.has(b.dataset.q)){m.asked.add(b.dataset.q);m.left--;beep(520,.05)}
- if(b.dataset.f)m.sel=+b.dataset.f;
- const id=b.id;sheet();$(id)?.focus()};
-$('accuse').onclick=()=>{const m=mystery;if(!m.done){
-  if(m.sel==null)return;m.done=true;m.right=m.list[m.sel]===m.liar;beep(m.right?880:130,.3);
-  $('lead').textContent=m.right?`Got them. ${m.liar.name}'s story doesn't match the flight. They were never on it.`:`${m.list[m.sel].name} was on the plane the whole time. It was ${m.liar.name}, and now they know you're looking.`;
-  sheet();$('accuse').focus();return}
- $('sheet').close()};
-$('later').onclick=()=>$('sheet').close();
-$('sheet').addEventListener('close',()=>{const m=mystery;if(!m?.done)return;mystery=null;stranger=0;
- const q=m.liar;q.flee=420;q.job=null;q.guard=false;q.goal=null;if(inRoom(q.x,q.y)){sendTo(q,null);q.flee=900}q.d=q.x<150?1:-1;q.vy=-1.5;pan(q.x*S-vw/2-cam,q.y*S-vh/2-camY);
- if(m.right){say(q,'You were never meant to know');for(const p of m.list)if(p!==q)say(p,pick(['I KNEW it','I shared my mango with them!','Get back here!']),170);log(`${q.name} is making a run for it.`)}
- else{const a=m.list[m.sel];say(a,'I had a window seat!',200);for(const p of m.list)if(p!==a&&p!==q&&R()<.5)tie(a,p,-rnd(10,22),'after a false accusation');say(q,'Too slow');if(!inRoom(q.x,q.y))for(let i=-4;i<5;i++)for(let y=-12;y<0;y++){const t=at((q.x|0)+i,(q.y|0)+y);if(t==LEAF||t==WOOD||(t==AIR&&y>-3))put((q.x|0)+i,(q.y|0)+y,FIRE,50)}q.safe=1;log(inRoom(q.x,q.y)?`${q.name} is climbing for the exit.`:`${q.name} torched the camp and ran.`)}
- store()});
+/* ---------- the stranger: a case that runs for two days, mostly out on the island ---------- */
+const FACTS=[['Dinner',['Chicken','Pasta','Fish','Curry']],['Film',['A western','A romcom','A cartoon','A heist film']],['Delay',['No delay','20 minutes','An hour','Three hours']]];
+const ASKS=['What was for dinner?','What film was on?','Were we delayed?','Who sat next to you?'],CASE=DAY*2;
+const SAID=[a=>({Chicken:'Chicken. It fought back.',Pasta:'Pasta. One long pasta.',Fish:'Fish, on a plane. Brave.',Curry:'Curry. I am still thinking about it.'})[a],a=>`${a}. I cried, for unrelated reasons.`,a=>a=='No delay'?'No delay. Suspicious, looking back.':`${a}. I ate my emergency biscuits.`];
+/* why they are really here: what is in their bag, the confession, what they offer, what you get */
+const TALES=[
+ {bag:'a cruise ship napkin, still damp',tell:'I fell off a cruise ship during karaoke. I swam here. You all looked so organised that I just... joined in.',gift:'They know where the ship drops its leftovers.',get:{food:22,water:14}},
+ {bag:'a coat hanger with bite marks',tell:'I hid in the coat cupboard so I would not have to pay. For nine hours. I ate a hanger.',gift:'They know every loose panel on that plane.',get:{scrap:28}},
+ {bag:'a very crumpled bow tie',tell:'I ran away from my own wedding in a rowing boat. I did not plan past the rowing.',gift:'They still have the wedding cake. Most of it.',get:{food:26}},
+ {bag:'a clipboard with everyone\'s names on it',tell:'I work for the airline\'s complaints department. Somebody has to count the forks. I have been counting the forks.',gift:'They hand over their toolbox and a very long form.',get:{scrap:32}},
+ {bag:'a tiny tripod',tell:'I was filming a survival video on the next beach. Alone. For eleven days. You had soup.',gift:'Their tent was full of supplies this whole time.',get:{food:14,scrap:14,water:8}}];
+const NOPASS=['No boarding pass. Nine forks.','No boarding pass, but a very full jar of buttons.','No boarding pass. One damp sock, labelled "good sock".','No boarding pass. A spoon named Gary.'];
+const ALIBI=['eating the emergency cake in the dark. Embarrassing, but not a crime','practising a dance nobody asked for','apologising to a tree','burying a birthday present, badly','crying at the moon. It was a private moment'];
+const HAIRN=['Dark brown','Light brown','Blond','Jet black'],SHIRTN=['white','red','yellow','blue','green','pink'],shoe=p=>5+(hash(look(p)%991+5)*8|0),shirtNow=p=>{const f=p.fi?p.fits?.[p.fi-1]|0:0;return f?SHIRT[(f/3|0)%6]:p.shirt};
+let mystery=null,stranger=0,caseGap=0;
+const inCase=()=>mystery&&!mystery.done;
+const suspects=()=>people.filter(p=>!p.kid&&!p.born&&!p.ok&&!onButton(p)&&!p.exp&&!p.flee&&p.hp>0);
+function openCase(){
+ const list=mixed(suspects()).slice(0,6);if(list.length<4)return false;
+ const liar=pick(list),truth=FACTS.map(f=>pick(f[1])),honest=mixed(list.filter(p=>p!==liar)),wrong=i=>pick(FACTS[i][1].filter(v=>v!=truth[i])),says={},fuzzy=honest[0],o=mixed([0,1,2]);
+ honest.forEach((p,i)=>{const nap=R()<.6||p===fuzzy?R()*3|0:-1,slip=p===fuzzy?(nap+1)%3:-1,mate=i%2?honest[i-1]:honest[i+1];says[p.name]=[...truth.map((t,j)=>j==nap?'Asleep':j==slip?wrong(j):t),mate?mate.name:'Nobody']});
+ // the liar has one thing wrong, slept through another, and either borrows someone's seat or claims an empty one
+ says[liar.name]=[...truth.map((t,j)=>j==o[0]?wrong(j):j==o[1]?'Asleep':t),R()<.65?pick(honest.filter(p=>says[p.name][3]!='Nobody')||honest)?.name||'Nobody':'Nobody'];
+ mystery={list,liar,truth,says,asked:new Set(),left:8,tries:2,age:0,found:0,night:-1,tale:R()*TALES.length|0,clues:[],bags:{},drop:null,sneak:null,sel:list[0].name,fresh:true,caught:false,done:false};return true}
+const fits=f=>mystery.list.filter(f).map(p=>p.name);
+function addClue(t,fit){const m=mystery;m.clues.push({t,fit});m.fresh=true;log(t);beep(620,.1)}
+const CLUES={
+ thread:()=>{const c=shirtNow(mystery.liar),i=SHIRT.indexOf(c);return{t:`A scrap of ${SHIRTN[i]} cloth, caught on the food shelf.`,fit:fits(p=>shirtNow(p)==c)}},
+ hair:()=>{const c=mystery.liar.hair;return{t:`${HAIRN[HAIR.indexOf(c)]} hairs in a comb nobody will claim.`,fit:fits(p=>p.hair==c)}},
+ print:()=>{const n=shoe(mystery.liar);return{t:`Footprints going away from camp. About a size ${n}.`,fit:fits(p=>Math.abs(shoe(p)-n)<=2)}},
+ voice:()=>{const f=woman(mystery.liar);return{t:`A tape recorder in the sand. ${f?'A woman':'A man'} whispers "they still don't know".`,fit:fits(p=>woman(p)==f)}}};
+function dropClue(){
+ const m=mystery,all=mixed(Object.keys(CLUES).filter(k=>!m.clues.some(c=>c.k==k))).map(k=>({k,...CLUES[k]()})),c=all.find(c=>c.fit.length<m.list.length)||all[0];if(!c)return;
+ const x=clamp(HX+pick([-1,1])*rnd(40,150),75,430)|0;m.drop={say:c.t,fit:c.fit,k:c.k,x,t:3600};log('Something odd is lying in the grass. Tap it, or open the case to find it.');beep(740,.12)}
+function takeClue(by){const m=mystery,d=m?.drop;if(!d)return;m.drop=null;m.clues.push({t:d.say,fit:d.fit,k:d.k});m.fresh=true;log(by?`${by} found something. ${d.say}`:d.say);beep(620,.12)}
+/* somebody creeps about with a lantern once a night. Not always the right somebody */
+function sneakOut(){
+ const m=mystery,can=p=>p&&people.includes(p)&&!inRoom(p.x,p.y)&&p.job==null&&!p.guard&&!p.trip&&!p.scared&&!p.wet&&!p.exp&&!p.lured&&p!==held&&p.act?.k!='pack'&&p.act?.k!='vision',l=can(m.liar)&&R()<.68?m.liar:pick(m.list.filter(p=>p!==m.liar&&can(p)&&!m.clues.some(c=>c.sure&&!c.fit.includes(p.name))))||(can(m.liar)?m.liar:null);
+ if(!l)return false;m.sneak=l.name;l.act=null;l.idle=0;send(l,clamp(l.x+(l.x<250?1:-1)*rnd(70,120),70,440),'sneak',1100);l.goal.t=2600;log('Somebody is sneaking around camp with a lantern. Find them and tap them!');hum();return true}
+function catchSneak(p){const m=mystery;if(!inCase()||m.sneak!=p.name)return false;m.sneak=null;p.act=p.goal=null;p.idle=120;const bad=p===m.liar;
+ say(p,bad?'I was stretching. With a lantern.':'You saw nothing. Please.',220);
+ if(bad)addClue(`You caught ${p.name} signalling out to sea in the dark. They say it was yoga.`,[p.name]);else{addClue(`You caught ${p.name} ${pick(ALIBI)}. It was not them.`,fits(q=>q!==p));m.clues.at(-1).sure=1}return true}
+function sneakStep(){const m=mystery,p=m.sneak&&people.find(p=>p.name==m.sneak);if(!m.sneak)return;if(p&&(p.act?.k=='sneak'||p.goal?.k=='sneak'))return;
+ // nobody tapped them in time; a guard may have seen half of it
+ m.sneak=null;const g=guards().find(g=>!m.list.includes(g)),bad=p===m.liar;
+ if(g&&p&&bad){const q=pick(m.list.filter(q=>q!==p));addClue(`${g.name} saw someone creeping about. It was ${listed(mixed([p.name,q.name])).replace(' and ',' or ')}.`,[p.name,q.name])}
+ else if(bad){const n=Math.min(4,Math.floor(stores.food));stores.food-=n;log(n?`Whoever it was got away, and so did ${n} food.`:'Whoever it was got away.')}else log('Whoever it was went back to bed.')}
+function caseStep(){
+ if(caseGap>0)caseGap--;for(const p of people)if(p.turn>0&&!--p.turn&&people.length>4){const n=Math.min(10,Math.floor(stores.food));stores.food-=n;runOff(p);log(`${p.name} left in the end, with ${n} food and your good torch. You did give them a chance.`)}
+ const m=mystery;if(!inCase()||m.caught)return;m.age++;
+ if(m.drop&&--m.drop.t<=0){const p=pick(people.filter(p=>!p.kid&&!m.list.includes(p)));takeClue(p?.name||'Someone')}
+ if(!m.drop&&m.found<3&&m.age>[1200,8000,16000][m.found]&&!night()&&!crabs.length&&!fog&&!storm){m.found++;dropClue()}
+ if(night()&&m.night!=nightNo&&!crabs.length&&!fog&&tick%60==0&&m.age>900&&R()<.06&&sneakOut())m.night=nightNo;
+ if(m.sneak)sneakStep()}
+function caseMorning(){if(!inCase())return;mystery.left=Math.min(10,mystery.left+3);mystery.fresh=true}
 function suspicion(){
- const [a,b]=mixed(suspects());say(a,'Wait. Who are you?',260);say(b,'Me? I was on the plane!',260);stranger=7200;mystery=null;log(`${a.name} doesn't remember ${b.name} from the flight. Someone here is lying.`)}
+ if(!openCase())return;const [a,b]=mixed(mystery.list);stranger=CASE;say(a,'Wait. Who are you?',260);say(b,'Me? I was on the plane!',260);
+ log(`A soggy passenger list washed up. It is one name short. Someone in this camp was never on the plane.`)}
+function investigate(){
+ const m=mystery;const z=inCase()&&m.sneak&&people.find(p=>p.name==m.sneak);if(z){care(null);home=false;follow=false;pan(z.x*S-vw/2-cam,z.y*S-vh*.55-camY);log('There! Tap them before they get away!');return}if(inCase()&&everyone().includes(m.liar)&&!m.liar.flee){if(m.caught){confess();return}m.fresh=false;drop();sheet();$('sheet').showModal();return}
+ mystery=null;if(!openCase()){stranger=0;log('Everyone here has been checked. The passenger list must be wrong.');return}mystery.fresh=false;drop();sheet();$('sheet').showModal()}
+const mk=(t,c,x,id)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(id)e.id=id;return e};
+const mug=p=>{const i=document.createElement('img');i.alt='';i.src=portrait(p);return i};
+const cleared=n=>mystery.clues.some(c=>c.sure&&!c.fit.includes(n));
+function sheet(){
+ const m=mystery,box=$('case'),list=m.list.filter(p=>everyone().includes(p)),days=Math.max(1,Math.ceil(stranger/3600)),sel=list.find(p=>p.name==m.sel)||list[0];m.sel=sel.name;
+ $('lead').textContent=`One of these ${list.length} was never on the plane, and will rob you and run in about ${days} minute${days==1?'':'s'}. Careful: one innocent person remembers something wrong too.`;
+ const faces=mk('div','faces');list.forEach((p,i)=>{const b=mk('button','face',null,'f'+i);b.dataset.n=p.name;b.setAttribute('aria-pressed',p===sel);b.append(mug(p),mk('b','',p.name),mk('small','',cleared(p.name)?'On the flight':''));if(cleared(p.name))b.classList.add('clear');b.onclick=()=>{m.sel=p.name;redo('f'+i)};faces.append(b)});
+ const f=mk('div','file'),h=mk('p','who',`${sel.name}, ${called(sel)}. ${HAIRN[HAIR.indexOf(sel.hair)]||'Some'} hair, ${SHIRTN[SHIRT.indexOf(shirtNow(sel))]||'odd'} top, size ${shoe(sel)} shoes.`);f.append(h);
+ ASKS.forEach((q,j)=>{const key=sel.name+'-'+j,a=m.says[sel.name][j];if(m.asked.has(key)){const s=mk('p','said');s.append(mk('small','',q),document.createTextNode(a=='Asleep'?'I slept right through that.':j==3?a=='Nobody'?'The seat next to me was empty. It was lovely.':`I sat next to ${a}. Pointy elbows.`:SAID[j](a)));f.append(s)}
+  else{const b=mk('button','ask',q,'q'+j);b.disabled=!m.left;b.onclick=()=>{if(!m.left||m.asked.has(key))return;m.asked.add(key);m.left--;beep(520,.05);store();redo('q'+(j+1))};f.append(b)}});
+ const bag=m.bags[sel.name];if(bag){const s=mk('p','said');s.append(mk('small','','Their bag'),document.createTextNode(bag));f.append(s)}
+ else{const b=mk('button','ask','Search their bag (uses 2)','bag');b.disabled=m.left<2;b.onclick=()=>{if(m.left<2||m.bags[sel.name])return;m.left-=2;const bad=sel===m.liar,pass=!bad&&R()<.6;m.bags[sel.name]=pass?`A boarding pass, seat ${7+(look(sel)%30)}${'ABCDEF'[look(sel)%6]}. They were on the flight.`:bad?`No boarding pass. There is ${TALES[m.tale].bag}.`:pick(NOPASS);if(pass){m.clues.push({t:`${sel.name} has a boarding pass.`,fit:fits(q=>q!==sel),sure:1})}else{sel.fun=Math.max(5,sel.fun-10)}beep(440,.08);store();redo('q0')};f.append(b)}
+ const n=mk('div','notes');n.append(mk('h3','',`${m.left} question${m.left==1?'':'s'} left`),mk('p','small',m.left<10?'You get 3 more every morning.':''));
+ ASKS.forEach((q,j)=>{const by={};for(const p of list)if(m.asked.has(p.name+'-'+j)){const a=m.says[p.name][j];if(a!='Asleep')(by[a]??=[]).push(p.name)}const k=Object.entries(by);if(!k.length)return;const l=mk('p','line');l.append(mk('b','',['Dinner','Film','Delay','Seats'][j]+': '),document.createTextNode(j==3?k.flatMap(([a,w])=>w.map(x=>a=='Nobody'?`${x} had an empty seat`:`${x} says ${a}`)).join(', '):k.map(([a,w])=>`${a} (${w.join(', ')})`).join('. ')));n.append(l)});
+ n.append(mk('h3','',m.clues.length?'Clues':'No clues yet'));if(!m.clues.length)n.append(mk('p','small','They turn up around camp. Watch for a lantern at night, too.'));
+ for(const c of m.clues){const l=mk('p','line',c.t+' ');l.append(mk('small','',c.sure?'':`Fits ${listed(c.fit.filter(x=>list.some(p=>p.name==x)))||'nobody left'}.`));n.append(l)}
+ if(m.drop){const b=mk('button','ask','Something is lying near camp. Show me','show');b.onclick=()=>{const x=m.drop.x;$('sheet').close();care(null);home=false;follow=false;pan(x*S-vw/2-cam,surface(x)*S-vh*.55-camY)};n.append(b)}
+ box.replaceChildren(faces,f,n);$('accuse').disabled=false;$('accuse').textContent=`Accuse ${sel.name}`;$('later').textContent=m.tries>1?'Keep looking':'Keep looking (last try)'}
+function redo(id){const d=$('sheet'),y=d.scrollTop;sheet();d.scrollTop=y;$(id)?.focus({preventScroll:true})}
+$('later').onclick=()=>$('sheet').close();
+$('accuse').onclick=()=>{const m=mystery;if(!inCase()){$('sheet').close();return}const p=m.list.find(p=>p.name==m.sel);if(!p)return;
+ if(p===m.liar){m.caught=true;$('sheet').close();beep(880,.3);store();confess();return}
+ m.tries--;p.fun=Math.max(5,p.fun-40);for(const q of m.list)if(q!==p&&q!==m.liar&&R()<.5)tie(p,q,-rnd(10,22),'after a false accusation');say(p,'I had a window seat!',220);beep(130,.3);
+ if(m.tries<1){$('sheet').close();const l=m.liar;$('rep').textContent='Wrong again';fill('tale',[`${p.name} was on the plane the whole time. ${p.name} would like an apology.`,`It was ${l.name}. While everyone was shouting at ${p.name}, ${l.name} packed a bag.`]);$('loot').textContent='';buttons([['Well, that went badly']]);$('report').showModal();getaway();return}
+ m.clues.push({t:`You accused ${p.name}, who really was on the flight. It got awkward.`,fit:fits(q=>q!==p),sure:1});store();redo('accuse');$('sheet').scrollTop=0;$('lead').textContent=`${p.name} was on the plane the whole time. One more wrong guess and the real stranger gets away.`};
+function closeCase(){const m=mystery;if(!m)return;m.done=true;for(const p of m.list)p.ok=1;for(const p of m.list)if(p.goal?.k=='sneak'||p.act?.k=='sneak')p.goal=p.act=null;mystery=null;stranger=0;caseGap=DAY*3;store()}
+function runOff(q){q.flee=420;q.job=null;q.guard=false;q.goal=q.act=null;if(inRoom(q.x,q.y)){sendTo(q,null);q.flee=900}q.d=q.x<150?1:-1;q.vy=-1.5}
+/* they got away with it */
+function getaway(){const l=mystery?.liar,f=Math.min(Math.floor(stores.food),12),c=Math.min(Math.floor(stores.scrap),10);stores.food-=f;stores.scrap-=c;if(l&&people.includes(l)&&people.length>1){runOff(l);say(l,'Too slow!',200)}closeCase();stranger=0;log(`${l?l.name+' was the stranger, and got away':'Nobody found the stranger in time'}. ${f+c?`${f} food and ${c} scrap went too.`:'Luckily there was nothing to steal.'}`)}
+function confess(){const m=mystery,q=m.liar,T=TALES[m.tale];$('rep').textContent=`It was ${q.name}`;fill('tale',[`"${T.tell}"`,T.gift,'The whole camp is looking at you. What happens to them?']);$('loot').textContent='';
+ const end=f=>()=>{if(mystery!==m||!people.includes(q)){closeCase();return}closeCase();f();store()},all=()=>people.filter(p=>p!==q&&!p.kid),win=()=>{for(const p of all())p.fun=Math.min(100,p.fun+12)};
+ buttons([['Let them stay',end(()=>{win();for(const k in T.get)stores[k]=Math.min(k=='scrap'?999:99,stores[k]+T.get[k]);q.fun=100;for(const p of mixed(all()).slice(0,3))tie(p,q,-rnd(12,25),'because they lied about the flight');for(const p of mixed(all()).slice(0,3))tie(p,q,rnd(18,34),'after the confession');if(R()<.2)q.turn=DAY;say(q,'I will wash up. Forever.',220);log(`${q.name} stays. Some people are thrilled. Some are hiding the forks.`)})],
+  ['Make them earn it',end(()=>{win();q.job=null;q.guard=false;q.act=q.goal=null;q.exp={at:'jungle',t:0,prove:1};say(q,'I will bring back something good!',220);log(`${q.name} is off to the deep jungle to prove themselves. They might come back rich. They might just not come back.`)})],
+  ['Send them away',end(()=>{win();stores.scrap=Math.min(999,stores.scrap+12);runOff(q);for(const p of mixed(all()).slice(0,4))say(p,pick(['I KNEW it','I shared my mango with them!','And give back my hat!']),170);log(`${q.name} is leaving, and left 12 scrap behind.`)})]]);$('report').showModal()}
+function drawCase(tk,lights){const d=mystery?.drop;if(!d)return;const x=d.x,y=surface(x)+.4,u=calm?.7:.6+Math.sin(tk*.06)*.4;setLit(false);g.globalAlpha=.35+.3*u;g.fillStyle='#ffe9a0';g.beginPath();g.ellipse(x,y,5+u,1.5+u*.3,0,0,TAU);g.fill();g.globalAlpha=1;
+ g.fillStyle=hue('#f3ead2');g.beginPath();g.roundRect(x-1.7,y-2.1,3.4,2.2,.3);g.fill();g.fillStyle=hue('#c3452f');g.fillRect(x-1.1,y-1.5,2.2,.35);g.fillStyle=hue('#8c8068');g.fillRect(x-1.1,y-.85,1.6,.25);
+ const Y=y-9+Math.sin(tk*.05)*(calm?0:.6);g.fillStyle='#ffcf4a';g.beginPath();g.arc(x,Y,2.5,0,TAU);g.fill();g.fillStyle='#3a2408';g.font='700 4px Jost,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,Y+.25);lights.push(x,y-3)}
+/* a pulsing marker over whoever is creeping about */
+function drawSneak(p,tk){const u=calm?.5:.5+Math.sin(tk*.08)*.5,Y=p.y-15;g.globalAlpha=.3+.3*u;g.fillStyle='#ffcf4a';g.beginPath();g.arc(p.x,Y,3+u*1.3,0,TAU);g.fill();g.globalAlpha=1;g.beginPath();g.arc(p.x,Y,2.4,0,TAU);g.fill();g.fillStyle='#3a2408';g.font='700 4px Jost,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',p.x,Y+.2)}
+const pokeClue=p=>{const d=mystery?.drop;if(!d||Math.abs(p.x-d.x)>7||Math.abs(p.y-surface(d.x)+4)>11)return false;takeClue();return true};
 
 /* ---------- the island decides what happens next ---------- */
 let nextEvent=3000,lastEvent='',pace=1.5;
@@ -1448,11 +1504,11 @@ const EVENTS={
  storm:{w:()=>1.5,go(){storm=700;log('Here comes the rain.')}},
  crab:{w:n=>n>4&&!night()?1.1:0,go:crabComes},
  fog:{w:()=>night()?0:.7,go(){rollFog();log('Fog is rolling in off the sea. It cannot get under the trees.')}},
- stranger:{w:()=>suspects().length>=4&&!stranger?1.4:0,go:suspicion}};
+ stranger:{w:()=>suspects().length>=4&&!stranger&&caseGap<=0?1.6:0,go:suspicion}};
 function crabComes(x=R()<.5?96:456+G){crabs.push({x,y:ground(x)-3,vx:0,vy:0,d:x<HX?1:-1,hp:300,idle:0,cool:60,life:3000});clack();
  const g=guards()[0];log(g?`${g.name} spotted a giant crab coming ashore! It can kill people.`:'A giant crab is coming ashore. It can kill people, so get them underground.')}
 function director(){
- if(stranger>0&&!--stranger){mystery=null;const f=Math.min(Math.floor(stores.food),12),c=Math.min(Math.floor(stores.scrap),10);stores.food-=f;stores.scrap-=c;log(`Nobody found the stranger in time. ${f+c?`${f} food and ${c} scrap walked off in the night.`:'Luckily there was nothing to steal.'}`)}
+ caseStep();if(stranger>0&&!mystery?.caught&&!--stranger)getaway();
  if(tick%60)return;const n=everyone().length;nextEvent-=60;if(nextEvent>840&&nextEvent<=900&&R()<.6){const w=people.find(p=>p.trait=='wild'&&!p.act&&!p.scared&&p!==held);if(w)say(w,pick(['Something is coming','The birds just stopped','Everybody stay close','Wait. Do you feel that?']),200)}if(n<3)nextEvent=Math.min(nextEvent,600);
  if(nextEvent>0||fog||plane||storm||magnet||crabs.length||omen?.lights.length&&!omen.done)return;
  const w=Object.entries(EVENTS).map(([k,e])=>[k,e.w(n)*(k==lastEvent?.2:1)]);let x=R()*w.reduce((a,b)=>a+b[1],0);
@@ -1963,7 +2019,7 @@ function paint(){
  const r=(c,x,y,w,h)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,Math.min(w,h)*.32);g.fill()},ball=(c,x,y,q)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,q,0,TAU);g.fill()};
  // flowers
  setLit(false);for(let i=0;i<blooms.length;i+=2){const x=blooms[i]+.5,y=blooms[i+1],h=1.5+hash(x*3)*1.2,s=Math.sin(tk*.02+x*.05)*.4;g.strokeStyle=hue('#5da348');g.lineWidth=.22;g.beginPath();g.moveTo(x,y+.4);g.quadraticCurveTo(x,y-h*.5,x+s,y-h);g.stroke();const c=hue(['#ffffff','#ffd35c','#ff9fc0','#a9c8ff'][hash(x*7)*4|0]);for(let q=0;q<5;q++)ball(c,x+s+Math.cos(q*1.257)*.42,y-h+Math.sin(q*1.257)*.42,.3);ball(hue('#ffb13b'),x+s,y-h,.25)}
- drawTub(tk);jungle(tk);landFront(tk,X0,X1);
+ drawTub(tk);jungle(tk);drawCase(tk,lights);landFront(tk,X0,X1);
  if(market){const x=market.x-8,y=market.y+1,n=market.stock,G=['#ff9e2c','#ef5a45','#4aa3d0','#ffc94a','#d98bbb','#eef3f6'];
   r(hue('#7a5236'),x+1,y-12,1,12);r(hue('#7a5236'),x+15,y-12,1,12);
   r(hue('#a26c43'),x+.6,y-4.4,15.8,4.6);r(hue('#7d5031'),x+.6,y-2.3,15.8,.5);r(hue('#cf925c'),x-.4,y-5.2,17.8,1.2);
@@ -1979,9 +2035,10 @@ function paint(){
   if(!p.wet&&p!==held){g.fillStyle='rgba(20,30,50,.2)';g.beginPath();g.ellipse(p.x,p.y+1,1.9,.42,0,0,TAU);g.fill()}
   if(k=='nap'||k=='faint'){g.save();g.translate(p.x-4.6*sx,p.y-.75);g.scale(sx,1);g.rotate(Math.PI/2);g.scale(-1,1);g.translate(0,10);if(p.kid){g.translate(0,-4);g.scale(.65,.65)}figure(g,p,{sleep:1});g.restore();continue}
   const hop=k=='dance'?.5+Math.sin(tk*.12)*.5:0,dx=k=='dance'?Math.sin(tk*.06)*.6:0,y=p.y-6.9,beat=(Math.sin(tk*.1)+1)/2,up=p===held||k=='vision'&&p.act.who=='whale'||/^(pick|yoga|juggle|dance|wash)$/.test(k||'');
+  if(k=='sneak'||p.goal?.k=='sneak'){r(hue('#49535c'),p.x+sx*2.6-.5,y+1.6,1,1.5);ball('#ffe9a0',p.x+sx*2.6,y+2.3,.95);if(mystery?.sneak==p.name)drawSneak(p,tk);lights.push(p.x+sx*2.6,y+2)}
   if(k=='guard'){r(hue('#7a5236'),p.x+sx*2.6-.3,y-2,.6,9.9);ball('#ffe0a0',p.x+sx*2.6,y-2.4,1);lights.push(p.x+sx*2.6,y-2)}
   if(p.haul){ball(hue('#b39a6b'),p.x-sx*2.6,y+3,1.9);r(hue('#8c7348'),p.x-sx*2.6-.6,y+.7,1.2,.9)}
-  g.save();g.translate(p.x+dx,p.y+1-hop);const tw=gt.f<0?Math.min(gt.f,-.35):Math.max(gt.f,.35);const z=p.kid?.56+.3*Math.min(1,p.age/GROWN):1;g.scale(tw*z,z);figure(g,p,{move:gt.m,bag:p.bag>0&&!p.act?1+look(p)%15:0,pack:p.pk>0?1+look(p)%15:0,act:k=='vision'?(p.act.who=='mango'?'argue':'chat'):k,up,reach:/^(work|fix|collect|stock|fish|eat|pantry|guard|read|tunes)$/.test(k||''),beat:/work|fix/.test(k||'')?beat*-.9:0});g.restore();
+  g.save();g.translate(p.x+dx,p.y+1-hop);const tw=gt.f<0?Math.min(gt.f,-.35):Math.max(gt.f,.35);const z=p.kid?.56+.3*Math.min(1,p.age/GROWN):1;g.scale(tw*z,z);figure(g,p,{move:gt.m,bag:p.bag>0&&!p.act?1+look(p)%15:0,pack:p.pk>0||p.exp||out.some(o=>o.p===p)?1+look(p)%15:0,act:k=='vision'?(p.act.who=='mango'?'argue':'chat'):k,up,reach:/^(work|fix|collect|stock|fish|eat|pantry|guard|read|tunes)$/.test(k||''),beat:/work|fix/.test(k||'')?beat*-.9:0});g.restore();
   if(k=='work'||k=='fix')r(hue('#c9d4d6'),p.x+sx*2.5-.35,y+1.6-beat*1.2,.7,2);
   if(k=='collect'||k=='stock')r(hue(tick&64?'#ffc94a':'#eef3f6'),p.x+sx*2.6-.7,p.y-2.6,1.4,1.4);
   drawPastime(p,k,sx,y,tk);
@@ -2087,7 +2144,7 @@ view.addEventListener('pointermove',e=>{const was=touches.get(e.pointerId);if(!w
 const drop=()=>{if(held){const p=held;held=null;if(p.x>frontier()-2){p.x=Math.min(frontier()-6,W-20);p.y=surface(p.x)-1}p.vy=p.vx=0;p.trip=p.goal=p.act=null;const m=roomAt(p.x,p.y);
  if(m){if(hire(m,p)){p.y=Math.min(p.y,floorY(m.q));p.idle=60;const K=KINDS[m.kind];say(p,m.kind=='button'?'I push the what?':p.trait==K.fit?'Oh, I love this':'On it');log(`${p.name} now works in the ${K.n.toLowerCase()}.${p.trait==K.fit?' Great fit.':''}`)}}
  else if(p.job!=null&&!inRoom(p.x,p.y)){p.job=null;log(`${p.name} is off work.`)}basePanel(1)}mouse=null};
-for(const v of ['pointerup','pointercancel'])view.addEventListener(v,e=>{const q=held,tap=q&&mouse&&grab&&Date.now()-grab.t<260&&Math.hypot(mouse.x-grab.p.x,mouse.y-grab.p.y)<3;touches.delete(e.pointerId);drop();if(swipe){endHold();const w=swipe;swipe=null;if(v=='pointerup'){if(w.far){if(!calm&&performance.now()-w.t<70)glide={x:clamp(w.vx,-45,45),y:clamp(w.vy,-45,45)}}else if(w.done){if(w.done.fill>=1)collect(w.done)}else if(digging)pickSlot(w.p);else if(pet||tool=='hand'){const c=closest(w.p),o=!c&&out.find(o=>Math.hypot(o.p.x-w.p.x,o.p.y-4-w.p.y)<9);if(c)care(c);else if(o){care(null);trail=o;follow=true;log(`${o.p.name} is exploring. Back ${minutes(o)}.`)}else poke(w.p)}else useTool(w.p,true)}}if(tap&&v=='pointerup')care(q)});
+for(const v of ['pointerup','pointercancel'])view.addEventListener(v,e=>{const q=held,tap=q&&mouse&&grab&&Date.now()-grab.t<260&&Math.hypot(mouse.x-grab.p.x,mouse.y-grab.p.y)<3;touches.delete(e.pointerId);drop();if(swipe){endHold();const w=swipe;swipe=null;if(v=='pointerup'){if(w.far){if(!calm&&performance.now()-w.t<70)glide={x:clamp(w.vx,-45,45),y:clamp(w.vy,-45,45)}}else if(w.done){if(w.done.fill>=1)collect(w.done)}else if(!digging&&pokeClue(w.p)){}else if(digging)pickSlot(w.p);else if(pet||tool=='hand'){const c=closest(w.p),o=!c&&out.find(o=>Math.hypot(o.p.x-w.p.x,o.p.y-4-w.p.y)<9);if(c){if(!catchSneak(c))care(c)}else if(o){care(null);trail=o;follow=true;log(`${o.p.name} is exploring. Back ${minutes(o)}.`)}else poke(w.p)}else useTool(w.p,true)}}if(tap&&v=='pointerup'&&!catchSneak(q))care(q)});
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft')pan(-40);if(e.key=='ArrowRight')pan(40);if(e.key=='ArrowUp')pan(0,-40);if(e.key=='ArrowDown')pan(0,40)});
 $('sound').onclick=()=>{setSound((snd+2)%3);log(['All sound is off.','Music off. Sound effects still on.','Music and sound effects on.'][snd])};
 try{const n=localStorage.getItem('hollow-cay-sound');if(n!=null&&[0,1,2].includes(+n))setSound(+n)}catch{}
@@ -2130,8 +2187,8 @@ $('fresh').onclick=()=>{if(Date.now()-sure>3500){sure=Date.now();$('fresh').text
 /* ---------- remembering the island ---------- */
 const KEY='mango-island-2',OLD='mango-island-1';
 function state(){const c=[];for(let i=0;i<N;){let n=1;while(i+n<N&&cell[i+n]==cell[i]&&(cell[i]!=WRECK||aux[i+n]==aux[i]))n++;c.push(cell[i],n,cell[i]==WRECK?aux[i]:0);i+=n}
- const my=mystery&&!mystery.done?{list:mystery.list.map(p=>p.name),liar:mystery.liar.name,rows:mystery.rows,truth:mystery.truth,asked:[...mystery.asked],left:mystery.left}:null;
- return{v:3,w:W,all:1,bagged,kit,wedGap,babyGap,graves,raft,sea,ship,mourn:party?.k=='bury'?[...party.m,...mourn]:mourn,soak,known,raftIn,juice,mind,fog,storm,plane,omen,dark,stranger,my,calmFor,mindGap,soloGap,nextEvent,nightNo,crabs,out,reports,bonds,rooms,stores,nextId,at:Date.now(),market,c,seed,people,time,left,hatch,saves}}
+ const my=inCase()?{...mystery,list:mystery.list.map(p=>p.name),liar:mystery.liar.name,asked:[...mystery.asked]}:null;
+ return{v:3,w:W,all:1,caseGap,bagged,kit,wedGap,babyGap,graves,raft,sea,ship,mourn:party?.k=='bury'?[...party.m,...mourn]:mourn,soak,known,raftIn,juice,mind,fog,storm,plane,omen,dark,stranger,my,calmFor,mindGap,soloGap,nextEvent,nightNo,crabs,out,reports,bonds,rooms,stores,nextId,at:Date.now(),market,c,seed,people,time,left,hatch,saves}}
 let awayFor=0;
 /* the smaller island cannot be stretched, but its people can move */
 const FIELDS=['name','trait','skin','shirt','hair','food','rest','fun','crave','clean','age','grime'];
@@ -2141,11 +2198,13 @@ function moveIn(s){if(s?.v!=2||!Array.isArray(s.people)||!s.people.length)return
  people.filter(p=>p.trait!='hoarder').slice(-3).forEach((p,i)=>{if(people.length<4&&i)return;const m=rooms.find(m=>m.id==jobs[i]);p.job=m.id;p.x=rx(m.c)+12;p.y=floorY(m.q)});oneWild();gather();openShop();firstImpressions();time=s.time>=0?s.time%1:time;return true}
 let sinceDay=0;
 function oneWild(){if(people.length<4||everyone().some(p=>p.trait=='wild'))return;const n=k=>people.filter(p=>p.trait==k).length,p=people.filter(p=>!p.kid&&p.trait!='hoarder'&&p.trait!='addict'&&n(p.trait)>1).sort((a,b)=>n(b.trait)-n(a.trait))[0];if(p)p.trait='wild'}
-function tidy(p){p.bag=clamp(p.bag|0,0,1500);p.pk=clamp(p.pk|0,0,1500);p.fits=(Array.isArray(p.fits)?p.fits:[]).slice(0,3).map(f=>clamp(f|0,1,90));p.fi=clamp(p.fi|0,0,p.fits.length);p.worn=clamp(+p.worn||0,0,+p.age||0);const taken=everyone().some(q=>q!==p&&q.name==p.name);p.born=p.born?1:0;p.kid=p.kid&&p.born?1:0;if(!p.born||!Object.hasOwn(TRAITS,p.trait2||'')||p.trait2==p.trait||p.trait2=='addict'||p.trait2=='flirt')p.trait2=null;if(!(p.born?KIDS:NAMES).includes(p.name)||taken)p.name=p.born?KIDS.find(n=>!everyone().some(q=>q!==p&&q.name==n)):newName();if(typeof p.stay!='boolean')p.stay=!p.kid&&R()<.04&&everyone().filter(stayer).length<3;for(const k of ['food','rest','fun'])if(!(p[k]>=0&&p[k]<=100))p[k]=rnd(55,90);if(!Object.hasOwn(TRAITS,p.trait))p.trait=newTrait();if(!(p.crave>=0&&p.crave<=100))p.crave=30;if(!(p.clean>=0))p.clean=0;if(!(p.age>=0))p.age=(sinceDay+rnd(0,2))*14400;if(!(p.grime>=0&&p.grime<=100))p.grime=clamp(p.age/576,0,90)}
-// a half-solved mystery picks up where it stopped; anything that is not a known answer is thrown away
-function recall(m){if(!m||!Array.isArray(m.list)||!Array.isArray(m.rows)||!Array.isArray(m.truth))return null;const list=m.list.map(n=>everyone().find(p=>p.name===n)),liar=list.find(p=>p?.name===m.liar),good=(a,j)=>a==='Asleep'||FACTS[j]?.[1].includes(a);
- if(!liar||list.some(p=>!p)||m.truth.length!=4||!m.truth.every(good)||m.rows.length!=list.length||!m.rows.every(r=>Array.isArray(r)&&r.length==4&&r.every(good)))return null;
- return{list,liar,rows:m.rows,truth:m.truth,asked:new Set((m.asked||[]).map(String)),left:clamp(m.left|0,0,10),sel:null,done:false}}
+function tidy(p){p.ok=p.ok?1:0;p.turn=clamp(p.turn|0,0,DAY);p.bag=clamp(p.bag|0,0,1500);p.pk=clamp(p.pk|0,0,1500);p.fits=(Array.isArray(p.fits)?p.fits:[]).slice(0,3).map(f=>clamp(f|0,1,90));p.fi=clamp(p.fi|0,0,p.fits.length);p.worn=clamp(+p.worn||0,0,+p.age||0);const taken=everyone().some(q=>q!==p&&q.name==p.name);p.born=p.born?1:0;p.kid=p.kid&&p.born?1:0;if(!p.born||!Object.hasOwn(TRAITS,p.trait2||'')||p.trait2==p.trait||p.trait2=='addict'||p.trait2=='flirt')p.trait2=null;if(!(p.born?KIDS:NAMES).includes(p.name)||taken)p.name=p.born?KIDS.find(n=>!everyone().some(q=>q!==p&&q.name==n)):newName();if(typeof p.stay!='boolean')p.stay=!p.kid&&R()<.04&&everyone().filter(stayer).length<3;for(const k of ['food','rest','fun'])if(!(p[k]>=0&&p[k]<=100))p[k]=rnd(55,90);if(!Object.hasOwn(TRAITS,p.trait))p.trait=newTrait();if(!(p.crave>=0&&p.crave<=100))p.crave=30;if(!(p.clean>=0))p.clean=0;if(!(p.age>=0))p.age=(sinceDay+rnd(0,2))*14400;if(!(p.grime>=0&&p.grime<=100))p.grime=clamp(p.age/576,0,90)}
+// a half-solved case picks up where it stopped; anything that does not add up is thrown away
+function recall(m){try{const nm=n=>NAMES.includes(n),str=t=>String(t).slice(0,200),L=m?.list;if(!Array.isArray(L)||L.length<2||L.length>6||new Set(L).size!=L.length||!L.every(nm)||!L.includes(m.liar))return null;
+ const list=L.map(n=>everyone().find(p=>p.name==n)).filter(Boolean),liar=list.find(p=>p.name==m.liar);if(!liar||list.length<2)return null;
+ const good=(a,j)=>a=='Asleep'||FACTS[j][1].includes(a);if(m.truth.length!=3||!m.truth.every(good))return null;const says={};for(const n of L){const v=m.says[n];if(v.length!=4||!v.slice(0,3).every(good)||v[3]!='Nobody'&&!nm(v[3]))return null;says[n]=v.slice()}
+ const fit=f=>(Array.isArray(f)?f:[]).filter(n=>L.includes(n)),d=m.drop,bags={};for(const n of L)if(typeof m.bags?.[n]=='string')bags[n]=str(m.bags[n]);const num=(v,b)=>clamp(v|0,0,b);
+ return{list,liar,truth:m.truth.slice(),says,asked:new Set((m.asked||[]).map(String)),left:num(m.left,10),tries:clamp(m.tries|0,1,2),age:num(m.age,CASE),found:num(m.found,3),night:m.night|0,tale:num(m.tale,TALES.length-1),clues:(m.clues||[]).slice(0,14).map(c=>({t:str(c.t),fit:fit(c.fit),k:Object.hasOwn(CLUES,c.k)?c.k:undefined,sure:c.sure?1:0})),bags,drop:d&&d.x>60&&d.x<450?{say:str(d.say),fit:fit(d.fit),k:d.k,x:d.x|0,t:num(d.t,3600)}:null,sneak:null,sel:L.includes(m.sel)?m.sel:list[0].name,fresh:!!m.fresh,caught:!!m.caught,done:false}}catch{return null}}
 /* winding the clock on the phone does not hurry anyone along */
 let wallAt=Date.now(),perfAt=performance.now();
 function shiftTrips(d){for(const o of [...out,...(sea?[sea]:[])]){o.start+=d;o.end+=d}}
@@ -2159,7 +2218,7 @@ function load(s){if(s?.v!=3||!s.c||!s.people||!Array.isArray(s.rooms))return fal
  recallLife(s);for(const p of people)if(p.wasJob!=null)backToWork(p);
  reports=(s.reports||[]).filter(x=>x&&Array.isArray(x.lines)&&x.name&&x.at&&typeof x.at=='string').slice(-6);bonds={};
  for(const [k,b] of Object.entries(s.bonds||{})){const n=k.split('|');if(n.length==2&&n.every(x=>everyone().some(p=>p.name==x))&&b.v>=-100&&b.v<=100)bonds[k]={v:b.v,love:[1,2].includes(b.love)?b.love:0,why:String(b.why||''),...(b.wed&&b.love==2?{wed:1}:{}),...(b.kin?{kin:1}:{})}}
- if(!s.bonds)firstImpressions();nightNo=s.nightNo|0;nextEvent=clamp(+(s.nextEvent??2400)||0,60,8400);const num=(v,a,b,d=a)=>Number.isFinite(v)?clamp(v,a,b):d,pt=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y);stranger=num(s.stranger,0,7200);mystery=recall(s.my);dark=typeof s.dark=='boolean'?s.dark:null;omen=s.omen&&['lights','fog','crab','knock','quiet'].includes(s.omen.kind)&&s.omen.t>=0?{kind:s.omen.kind,t:s.omen.t|0,done:!!s.omen.done,side:s.omen.side<0?-1:1,lights:(Array.isArray(s.omen.lights)?s.omen.lights:[]).filter(l=>Number.isFinite(l?.x))}:null;storm=num(s.storm,0,700);raftIn=num(s.raftIn,0,7200);juice=num(s.juice,0,24,24);calmFor=num(s.calmFor,60,11000,5400);mindGap=num(s.mindGap,0,8000,4200);soloGap=num(s.soloGap,0,23000,9000);eyes=[];crabs=Array.isArray(s.crabs||s.bears)?s.crabs||s.bears:[];time=s.time;left=s.left;hatch=s.hatch;saves=s.saves;sticks=[];bits=[];growers=[];puffs=[];fog=pt(s.fog)&&s.fog.life>0?s.fog:null;plane=pt(s.plane)&&s.plane.x<W?s.plane:null;magnet=0;mind=[1,2].includes(s.mind)?s.mind:0;if(s.magnet>0||!(left>0))left=120;shake=0;const mk=s.market;market=mk&&mk.x>0&&mk.x<W&&mk.stock>=0?{x:mk.x|0,y:80,stock:Math.min(12,mk.stock|0)}:null;rooms=s.rooms.filter(m=>Object.hasOwn(KINDS,m.kind)&&m.c>=0&&m.c<6&&m.q>=0&&m.q<ROWS);nextId=Math.max(0,...rooms.map(m=>+m.id||0))+1;for(const k in stores)stores[k]=clamp(+s.stores?.[k]||0,0,k=='scrap'?999:99);for(const p of people)if(!rooms.some(m=>m.id==p.job))p.job=null;oneWild();openShop();backdrop();reveal();joined=s.all?0:gather();soak=Number.isFinite(s.soak)?clamp(s.soak,0,5400):5400;awayFor=s.at?Date.now()-s.at:0;if(awayFor<-5000)shiftTrips(awayFor);return true}
+ if(!s.bonds)firstImpressions();nightNo=s.nightNo|0;nextEvent=clamp(+(s.nextEvent??2400)||0,60,8400);const num=(v,a,b,d=a)=>Number.isFinite(v)?clamp(v,a,b):d,pt=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y);stranger=num(s.stranger,0,CASE);caseGap=num(s.caseGap,0,DAY*3,0);mystery=recall(s.my);if(mystery&&!stranger)stranger=DAY;dark=typeof s.dark=='boolean'?s.dark:null;omen=s.omen&&['lights','fog','crab','knock','quiet'].includes(s.omen.kind)&&s.omen.t>=0?{kind:s.omen.kind,t:s.omen.t|0,done:!!s.omen.done,side:s.omen.side<0?-1:1,lights:(Array.isArray(s.omen.lights)?s.omen.lights:[]).filter(l=>Number.isFinite(l?.x))}:null;storm=num(s.storm,0,700);raftIn=num(s.raftIn,0,7200);juice=num(s.juice,0,24,24);calmFor=num(s.calmFor,60,11000,5400);mindGap=num(s.mindGap,0,8000,4200);soloGap=num(s.soloGap,0,23000,9000);eyes=[];crabs=Array.isArray(s.crabs||s.bears)?s.crabs||s.bears:[];time=s.time;left=s.left;hatch=s.hatch;saves=s.saves;sticks=[];bits=[];growers=[];puffs=[];fog=pt(s.fog)&&s.fog.life>0?s.fog:null;plane=pt(s.plane)&&s.plane.x<W?s.plane:null;magnet=0;mind=[1,2].includes(s.mind)?s.mind:0;if(s.magnet>0||!(left>0))left=120;shake=0;const mk=s.market;market=mk&&mk.x>0&&mk.x<W&&mk.stock>=0?{x:mk.x|0,y:80,stock:Math.min(12,mk.stock|0)}:null;rooms=s.rooms.filter(m=>Object.hasOwn(KINDS,m.kind)&&m.c>=0&&m.c<6&&m.q>=0&&m.q<ROWS);nextId=Math.max(0,...rooms.map(m=>+m.id||0))+1;for(const k in stores)stores[k]=clamp(+s.stores?.[k]||0,0,k=='scrap'?999:99);for(const p of people)if(!rooms.some(m=>m.id==p.job))p.job=null;oneWild();openShop();backdrop();reveal();joined=s.all?0:gather();soak=Number.isFinite(s.soak)?clamp(s.soak,0,5400):5400;awayFor=s.at?Date.now()-s.at:0;if(awayFor<-5000)shiftTrips(awayFor);return true}
 function store(){if(frozen||magnet)return;try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
 let last=0,acc=0;
 function step(){tick++;if(hush>0)hush--;if(raftIn>0)raftIn--;if(tick%240==0&&juice<24)juice=Math.max(0,juice)+1;
