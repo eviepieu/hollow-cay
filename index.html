@@ -585,13 +585,13 @@ const homeOf=o=>o.from>60&&o.from<450+G?o.from:HX+24;
 function discover(o,z){while(known<=z){const n=ZONES[known++].n;(o.first??=[]).push(n);stores.scrap=Math.min(999,stores.scrap+10);o.p.fun=100;log(`${o.p.name} discovered ${n}! Found 10 scrap on the way.`);beep(660,.12);setTimeout(()=>beep(990,.25),140)}}
 /* explorers walk there, look around and walk back, on real time */
 function walkers(){
- mistX+=clamp(frontier()-mistX,-.8,.8);
+ mistX+=clamp((frontier()-mistX)*.03,-1.1,1.1);if(Math.abs(frontier()-mistX)<.5)mistX=frontier();
  for(const o of out){const p=o.p,u=clamp((Date.now()-o.start)/(o.end-o.start),0,1),a=homeOf(o),b=goalOf(o),old=p.x;
   const ez=v=>v-Math.sin(v*TAU)/TAU*.62,s=u<.44?ez(u/.44):u<.56?1:ez((1-u)/.44),stay=u>=.44&&u<.56,w=stay?Math.sin((u-.44)*(o.end-o.start)/3200)*9:0;
   p.x=a+(b-a)*s+w;const slow=stay&&(tick+p.name.length*90)%420<230;if(slow&&o.hold!=null)p.x=o.hold;o.hold=slow?p.x:null;
   if(!slow&&stay)p.x=old+clamp(p.x-old,-.2,.2);
   if(Math.abs(p.x-old)>.004)p.d=p.x>old?1:-1;p.y=surface(p.x);p.wet=false;p.idle=slow?9:0;p.act=slow?{k:'collect',n:9}:null;p.st=0;p.raft=at(p.x|0,(p.y|0)+1)==WATER;
-  if(!o.lured&&known<ZONES.length&&p.x>ZONES[known].from+3)discover(o,known)}
+  if(!o.lured&&known<ZONES.length&&p.x>ZONES[known].from-24)discover(o,known)}
  if(trail&&!out.includes(trail))trail=null}
 function chip(){const n=$('peek'),far=Math.abs((cam+vw/2)/S-HX)>240,t=out.length&&!(trail&&out.length<2)?`Watch ${(out[(out.indexOf(trail)+1)%out.length]).p.name}`:trail||far?'Back to camp':'';n.hidden=!t||digging||!!pet;if(t&&n.textContent!=t)n.textContent=t}
 $('peek').onclick=()=>{glide=null;if($('peek').textContent[0]=='W'){trail=out[(out.indexOf(trail)+1)%out.length]||null;follow=true;if(trail)log(`${trail.p.name} is exploring. Back ${minutes(trail)}.`)}else{trail=null;home=true}chip()};
@@ -2141,7 +2141,7 @@ view.addEventListener('pointermove',e=>{const was=touches.get(e.pointerId);if(!w
  touches.set(e.pointerId,[e.clientX,e.clientY]);
  if(swipe){if(!swipe.far&&Math.hypot(e.clientX-swipe.x,e.clientY-swipe.y)<8)return;if(!swipe.far){swipe.far=true;endHold()}follow=false;home=false;const dx=was[0]-e.clientX,dy=was[1]-e.clientY,n=performance.now(),k=16.7/Math.max(4,n-swipe.t);swipe.t=n;swipe.vx=swipe.vx*.6+dx*k*.4;swipe.vy=swipe.vy*.6+dy*k*.4;pan(dx,dy);return}
  if(!mouse)return;const p=where(e),d=Math.hypot(p.x-mouse.x,p.y-mouse.y),n=Math.ceil(d/2);if(!held)for(let i=1;i<=n;i++)brush(mouse.x+(p.x-mouse.x)*i/n,mouse.y+(p.y-mouse.y)*i/n);mouse=p});
-const drop=()=>{if(held){const p=held;held=null;if(p.x>frontier()-2){p.x=Math.min(frontier()-6,W-20);p.y=surface(p.x)-1}p.vy=p.vx=0;p.trip=p.goal=p.act=null;const m=roomAt(p.x,p.y);
+const drop=()=>{if(held){const p=held;held=null;if(p.x>frontier()-2){if(known<ZONES.length)log(`${p.name} will not go in there alone. Tap them, then Explore, to open the mist.`);p.x=Math.min(frontier()-14,W-20);p.y=surface(p.x)-1}p.vy=p.vx=0;p.trip=p.goal=p.act=null;const m=roomAt(p.x,p.y);
  if(m){if(hire(m,p)){p.y=Math.min(p.y,floorY(m.q));p.idle=60;const K=KINDS[m.kind];say(p,m.kind=='button'?'I push the what?':p.trait==K.fit?'Oh, I love this':'On it');log(`${p.name} now works in the ${K.n.toLowerCase()}.${p.trait==K.fit?' Great fit.':''}`)}}
  else if(p.job!=null&&!inRoom(p.x,p.y)){p.job=null;log(`${p.name} is off work.`)}basePanel(1)}mouse=null};
 for(const v of ['pointerup','pointercancel'])view.addEventListener(v,e=>{const q=held,tap=q&&mouse&&grab&&Date.now()-grab.t<260&&Math.hypot(mouse.x-grab.p.x,mouse.y-grab.p.y)<3;touches.delete(e.pointerId);drop();if(swipe){endHold();const w=swipe;swipe=null;if(v=='pointerup'){if(w.far){if(!calm&&performance.now()-w.t<70)glide={x:clamp(w.vx,-45,45),y:clamp(w.vy,-45,45)}}else if(w.done){if(w.done.fill>=1)collect(w.done)}else if(!digging&&pokeClue(w.p)){}else if(digging)pickSlot(w.p);else if(pet||tool=='hand'){const c=closest(w.p),o=!c&&out.find(o=>Math.hypot(o.p.x-w.p.x,o.p.y-4-w.p.y)<9);if(c){if(!catchSneak(c))care(c)}else if(o){care(null);trail=o;follow=true;log(`${o.p.name} is exploring. Back ${minutes(o)}.`)}else poke(w.p)}else useTool(w.p,true)}}if(tap&&v=='pointerup'&&!catchSneak(q))care(q)});
